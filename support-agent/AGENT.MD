@@ -328,11 +328,17 @@ Frontend must never see raw scanner JSON.
 
 ---
 
+<<<<<<< Updated upstream
 # RISK POLICY
 
 Implement:
 
 risk_policy(normalized)
+=======
+# 7. RISK POLICY
+<!-- TODO: ASK ERIC ABOUT RISK POLICY -->
+Implement risk_policy(normalized):
+>>>>>>> Stashed changes
 
 Rules:
 
