@@ -3,7 +3,7 @@ import { ChevronLeft, Github, Linkedin, Mail, Zap, Search } from 'lucide-react';
 import ivanImg from '../../assets/linkedinpfp.jpeg';
 import miaImg from '../../assets/1696962004550.jpg';
 import ericImg from '../../assets/640719829_954974600324827_2654651585826785005_n.jpg';
-import understandingTitleImg from '../../assets/Understanding-Title-Insurance-389x358-1.jpg';
+import kanecImg from '../../assets/Screenshot 2026-03-01 065231.jpg';
 
 
 const eagleLogo = '/logo.png';
@@ -23,38 +23,34 @@ const teamMembers: TeamMember[] = [
   {
     name: 'Mia Desiree Aburto',
     role: 'Software Engineer',
-    description: "Hi! I'm a third year UCI student.",
+    description: "",
     image: miaImg,
     linkedin: 'https://linkedin.com/in/mia-desiree-aburto', // ADD LINK HERE
-    github: 'https://github.com/maburto19',
     email: 'maburto@uci.edu'
   },
   {
     name: 'Eric Estrada',
     role: 'Informatics',
-    description: '[ADD].',
+    description: '',
     image: ericImg,
-    linkedin: '#',
-    github: '#',
-    email: '#'
+    linkedin: 'https://www.linkedin.com/in/eric-estrada-458297283/',
+    email: 'erice4@uci.edu'
   },
   {
     name: 'Ivan Gonzalez',
     role: 'Informatics',
-    description: '[ADD].',
+    description: '',
     image: ivanImg,
-    linkedin: '#',
-    github: '#',
-    email: '#'
+    linkedin: 'https://www.linkedin.com/in/ivang9/',
+    email: 'ivang9@uci.edu'
   },
   {
     name: 'Kanec Olivares',
     role: 'Computer Science',
-    description: '[ADD].',
-    image: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=400',
-    linkedin: '#',
-    github: '#',
-    email: '#'
+    description: '',
+    image: kanecImg,
+    linkedin: 'https://www.linkedin.com/in/kanec-olivares/',
+    email: 'kaneco@uci.edu'
   }
 ];
 
