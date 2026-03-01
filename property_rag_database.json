@@ -2154,5 +2154,324 @@
             "reasoning": "Risk of 'Due on Sale' clause trigger or fraudulent transfer to avoid mortgage debt.",
             "next_steps": "Require lender's consent for the transfer."
         }
+    },
+  {
+    "id": "DOT_B_001",
+    "text": "Deed of Trust: The 'Trustor' (Borrower) is not the same person as the 'Grantee' on the deed.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Deed of Trust",
+      "risk_score": 0.95,
+      "reasoning": "The person taking out the mortgage does not appear to have ownership of the property.",
+      "next_steps": "Investigate if a name change occurred or if this is a fraudulent loan attempt."
     }
+  },
+  {
+    "id": "DOT_G_001",
+    "text": "Deed of Trust: Beneficiary is a nationally recognized institutional lender.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Deed of Trust",
+      "risk_score": 0.05,
+      "reasoning": "Standard financing from a regulated entity is low risk for title fraud.",
+      "next_steps": "Proceed with standard escrow instructions."
+    }
+  },
+  {
+    "id": "DOT_B_002",
+    "text": "Deed of Trust: The Legal Description (Exhibit A) is missing or reference is blank.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Deed of Trust",
+      "risk_score": 1.0,
+      "reasoning": "A security instrument without a legal description is unrecordable and legally unenforceable.",
+      "next_steps": "Attach the correct 'Exhibit A' metes and bounds description."
+    }
+  },
+  {
+    "id": "DOT_B_003",
+    "text": "Deed of Trust: Interest rate on the note is significantly above market (e.g., 22%).",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Deed of Trust",
+      "risk_score": 0.70,
+      "reasoning": "Potential predatory lending or private usury; affects the financial stability of the user.",
+      "next_steps": "Compare the rate against the user's budget to flag affordability risks."
+    }
+  },
+  {
+    "id": "DOT_G_002",
+    "text": "Deed of Trust: Contains a 'Request for Notice' clause for junior liens.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Deed of Trust",
+      "risk_score": 0.08,
+      "reasoning": "Standard protective clause for multiple lenders on a single property.",
+      "next_steps": "Ensure the request is properly indexed by the county recorder."
+    }
+  },
+  {
+    "id": "DOT_B_004",
+    "text": "Deed of Trust: No 'Trustee' (e.g., a title company) is named in the document.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Deed of Trust",
+      "risk_score": 0.65,
+      "reasoning": "California is a 'Deed of Trust' state; a three-party instrument requires a named Trustee.",
+      "next_steps": "Insert a valid title company as the Trustee."
+    }
+  },
+  {
+    "id": "DOT_B_005",
+    "text": "Deed of Trust: Loan amount is 120% of the property's appraised listing price.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Deed of Trust",
+      "risk_score": 0.80,
+      "reasoning": "Extreme negative equity/over-leverage; high risk of future foreclosure.",
+      "next_steps": "Alert the user to the high loan-to-value (LTV) risk."
+    }
+  },
+  {
+    "id": "DOT_G_003",
+    "text": "Deed of Trust: Labeled as 'Short Form' and incorporates master covenants by reference.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Deed of Trust",
+      "risk_score": 0.04,
+      "reasoning": "Standard industry practice for efficient recording and lower fees.",
+      "next_steps": "Verify the 'Master Deed' reference number is correct."
+    }
+  },
+  {
+    "id": "DOT_B_006",
+    "text": "Deed of Trust: Document mentions a 'PUD Rider' or 'ARM Rider' that is not attached.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Deed of Trust",
+      "risk_score": 0.45,
+      "reasoning": "Incomplete documentation; critical loan terms are hidden in missing riders.",
+      "next_steps": "Request the missing attachments from the lender."
+    }
+  },
+  {
+    "id": "DOT_B_007",
+    "text": "Deed of Trust: Borrower is listed as 'Single Man' but they recently married.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Deed of Trust",
+      "risk_score": 0.55,
+      "reasoning": "Marital status discrepancy; spouse may have community property rights that affect the title.",
+      "next_steps": "Require the spouse to sign a 'Consent of Spouse' or 'Quitclaim Deed' to clear their interest."
+    }
+  },
+  {
+    "id": "STAT_B_001",
+    "text": "Uniform Statutory Form POA: Line (A) Real property transactions is not initialed by the principal.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Uniform Statutory POA",
+      "risk_score": 0.95,
+      "reasoning": "Under CA Prob Code § 4401, if a power is not initialed, the agent has zero authority to handle real estate.",
+      "next_steps": "Request a corrected POA with the Real Property line initialed by the principal."
+    }
+  },
+  {
+    "id": "STAT_B_002",
+    "text": "Statutory POA: The durability sentence 'This power of attorney will continue even if I become incapacitated' is struck out.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Uniform Statutory POA",
+      "risk_score": 0.85,
+      "reasoning": "This is a non-durable POA; it becomes void if the principal loses mental capacity.",
+      "next_steps": "Verify the current mental capacity of the principal with a medical professional."
+    }
+  },
+  {
+    "id": "STAT_G_001",
+    "text": "Uniform Statutory Form POA: Line (N) 'ALL OF THE POWERS LISTED ABOVE' is clearly initialed.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Uniform Statutory POA",
+      "risk_score": 0.05,
+      "reasoning": "Broad authority ensures the agent can handle deeds, taxes, and banking for the property.",
+      "next_steps": "Proceed with the agent's signature on closing documents."
+    }
+  },
+  {
+    "id": "STAT_B_003",
+    "text": "Uniform Statutory POA: The Notary Public acknowledgment is dated over 7 years ago.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Uniform Statutory POA",
+      "risk_score": 0.60,
+      "reasoning": "Stale POAs are often rejected by title insurers who fear revocation or the principal's death.",
+      "next_steps": "Require a fresh POA or a 'Full Force and Effect' affidavit from the agent."
+    }
+  },
+  {
+    "id": "STAT_B_004",
+    "text": "Statutory POA: Special instructions explicitly state 'Agent may not sell the primary residence'.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Uniform Statutory POA",
+      "risk_score": 1.0,
+      "reasoning": "The document contains a specific prohibition against the very transaction being attempted.",
+      "next_steps": "Halt transaction; the agent is acting beyond their legal authority."
+    }
+  },
+  {
+    "id": "STAT_B_005",
+    "text": "Statutory POA: Two agents are named but the 'Jointly/Separately' check-box is left blank.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Uniform Statutory POA",
+      "risk_score": 0.50,
+      "reasoning": "In CA, if unspecified, agents must act jointly. Signatures from both agents are required.",
+      "next_steps": "Ensure both named agents sign every deed and disclosure."
+    }
+  },
+  {
+    "id": "STAT_G_002",
+    "text": "Statutory POA: Form includes the mandatory California Probate Code § 4128(a) warning notice.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Uniform Statutory POA",
+      "risk_score": 0.02,
+      "reasoning": "Presence of mandatory warnings confirms this is the correct, legally compliant statutory version.",
+      "next_steps": "Proceed with standard title review."
+    }
+  },
+  {
+    "id": "STAT_B_006",
+    "text": "Statutory POA: Principal's signature is a mark (X) without the required two witness signatures.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Uniform Statutory POA",
+      "risk_score": 0.90,
+      "reasoning": "Signature by mark must be witnessed correctly to be valid for recording in California.",
+      "next_steps": "Request a properly witnessed signature or a new POA."
+    }
+  },
+  {
+    "id": "STAT_B_007",
+    "text": "Statutory POA: The agent is attempting to transfer the property to themselves as a 'gift'.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Uniform Statutory POA",
+      "risk_score": 0.98,
+      "reasoning": "Suspected self-dealing; statutory POAs do not allow gifting to the agent without a specific grant of power. High risk of elder abuse or fraud.",
+      "next_steps": "Halt transaction immediately; report to Adult Protective Services if the principal is elderly or vulnerable."
+    }
+  },
+  {
+    "id": "SPEC_B_001",
+    "text": "Special POA: Authority granted for property in 'Tustin, CA' while the Deed is for 'Irvine, CA'.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Special POA",
+      "risk_score": 1.0,
+      "reasoning": "Scope mismatch; a Special POA only applies to the specific property address listed.",
+      "next_steps": "Request a new Special POA that correctly identifies the subject property address."
+    }
+  },
+  {
+    "id": "SPEC_G_001",
+    "text": "Special POA: Explicitly grants authority to 'sell and convey the property identified as APN 123-456'.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Special POA",
+      "risk_score": 0.05,
+      "reasoning": "High precision using the Assessor's Parcel Number eliminates authority ambiguity.",
+      "next_steps": "Cross-reference the APN on the POA with the Grant Deed."
+    }
+  },
+  {
+    "id": "SPEC_B_002",
+    "text": "Special POA: Document contains an expiration date that has already passed.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Special POA",
+      "risk_score": 0.95,
+      "reasoning": "The agent's authority terminated on the date specified in the document.",
+      "next_steps": "The document is void; a fresh POA or the principal's direct signature is required."
+    }
+  },
+  {
+    "id": "SPEC_B_003",
+    "text": "Special POA: Grants power to 'Manage and Lease' but omits the power to 'Sell or Grant'.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Special POA",
+      "risk_score": 0.88,
+      "reasoning": "Leasing authority does not inherently include the right to sell the property.",
+      "next_steps": "Halt sale; the agent lacks the specific 'power of sale'."
+    }
+  },
+  {
+    "id": "SPEC_G_002",
+    "text": "Special POA: Drafted by a Title Company specifically for this transaction.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Special POA",
+      "risk_score": 0.03,
+      "reasoning": "Professionally drafted 'Transaction-Specific' POAs are the lowest risk for title insurance.",
+      "next_steps": "Confirm the notary acknowledgment is original and clear."
+    }
+  },
+  {
+    "id": "SPEC_B_004",
+    "text": "Special POA: Notary seal is from a different state than where the principal reportedly resides.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Special POA",
+      "risk_score": 0.40,
+      "reasoning": "Potential fraud indicator; out-of-state notarization requires verification of the principal's location.",
+      "next_steps": "Perform a 'Liveness Check' or phone verification with the principal."
+    }
+  },
+  {
+    "id": "SPEC_B_005",
+    "text": "Special POA: Grantor name is 'John A. Doe' but the Deed shows 'John Doe'.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Special POA",
+      "risk_score": 0.35,
+      "reasoning": "Minor name discrepancy creates a 'Cloud on Title' that may delay recording.",
+      "next_steps": "Include a 'One and the Same' affidavit with the recording package."
+    }
+  },
+  {
+    "id": "SPEC_G_003",
+    "text": "Special POA: Includes a 'Power to Substitute' clause allowing a professional agent to act.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Special POA",
+      "risk_score": 0.12,
+      "reasoning": "Allows for flexibility if the primary agent cannot attend the final signing.",
+      "next_steps": "Verify the substitution document is also notarized."
+    }
+  },
+  {
+    "id": "SPEC_B_006",
+    "text": "Special POA: Signature line for the principal is blank but the notary page is filled out.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Special POA",
+      "risk_score": 1.0,
+      "reasoning": "Fatal defect; the principal never actually signed the document.",
+      "next_steps": "Reject document immediately; investigate notary for potential misconduct."
+    }
+  },
+  {
+    "id": "SPEC_B_007",
+    "text": "Special POA: Visible white-out or strike-throughs on the property address line.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Special POA",
+      "risk_score": 0.90,
+      "reasoning": "Alterations to a notarized document raise serious fraud concerns and may invalidate the document.",
+      "next_steps": "Reject document; request a fresh, unaltered POA executed before a notary."
+    }
+  }
 ]
