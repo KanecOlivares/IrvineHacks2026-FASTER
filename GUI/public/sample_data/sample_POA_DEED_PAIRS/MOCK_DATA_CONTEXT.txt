@@ -1,0 +1,299 @@
+================================================================================
+  FIRST AMERICAN FAST CO-PILOT — MOCK DATA GENERATION CONTEXT
+================================================================================
+  Author: Hackathon Team
+  Date:   February 28, 2026
+  Output: mock_fast_data/ (12 PDFs — 6 POA + 6 Grant Deed pairs)
+================================================================================
+
+
+1. WHY SYNTHETIC DATA?
+--------------------------------------------------------------------------------
+Real title transactions contain PII (names, SSNs, property records tied to real
+people). For a hackathon demo we cannot use public records. Instead we generate
+synthetic PDFs with fake names, fake addresses, and fake APNs. Every piece of
+data is fabricated — no real person or property is referenced.
+
+The strategy is HIGH VARIANCE, LOW VOLUME. Six scenarios is enough to prove
+the AI agent works because each scenario isolates a different failure mode.
+We don't need 100 passing cases — we need 1 pass and 5 distinct ways to fail.
+
+
+2. TEMPLATE FIDELITY
+--------------------------------------------------------------------------------
+The generated PDFs replicate the exact structure, legal language, and field
+layout of the official First American reference documents:
+
+  - power-of-attorney-statutory.doc  →  Statutory POA template
+  - power-of-attorney-special.doc    →  Special POA template
+  - grant-deed.doc                   →  Grant Deed template
+
+Key elements preserved verbatim from First American templates:
+  - Recorder header ("RECORDING REQUESTED BY:", "WHEN RECORDED MAIL TO:")
+  - Order No. / Escrow No. / APN metadata block
+  - "SPACE ABOVE THIS LINE IS FOR RECORDER'S USE" divider
+  - The full NOTICE paragraph (Cal. Probate Code §§ 4400-4465)
+  - All 14 power lines (A) through (N) with exact statutory wording
+  - "SPECIAL INSTRUCTIONS" section and effective-date clause
+  - Notary acknowledgment block (exact perjury certification language)
+  - "FOR NOTARY STAMP" placeholder
+  - Grant Deed transfer tax declaration and granting clause
+
+Filled-in values use Courier font (simulating typewriter fill-in on a form).
+Template boilerplate uses Times Roman / Helvetica matching the originals.
+
+
+3. THE 6 SCENARIOS — WHAT AND WHY
+--------------------------------------------------------------------------------
+
+SCENARIO 1: THE HAPPY PATH (PASS)
+  POA:  Statutory. Principal "John Seller" appoints "Jane Agent".
+        Line (A) "Real property transactions" is initialed (JS).
+        No expiration. No springing clause. Notarized.
+  Deed: Grant Deed. Signature reads:
+        "John Seller, by Jane Agent, his attorney-in-fact"
+        Property address matches POA. Date is valid.
+
+  WHY:  Establishes a known-good baseline. The agent must return PASS with
+        no flags. Without this, judges can't distinguish "the agent finds
+        errors" from "the agent flags everything."
+
+
+SCENARIO 2: THE MISSING POWER TRAP (FAIL — FATAL ERROR)
+  POA:  Statutory. Valid and notarized. BUT line (A) "Real property
+        transactions" is NOT initialed — it shows "______" instead of
+        the principal's initials. Only line (E) "Banking" is initialed.
+  Deed: Grant Deed. Correctly formatted signature line.
+
+  WHY:  This is the most common real-world POA error. An escrow officer
+        sees a valid, notarized POA and assumes it covers real estate.
+        The agent must detect that line (A) is blank and halt — the
+
+
+  WHAT THE AGENT CHECKS:
+        Parse the powers table → find row (A) → check if initials are
+        present or blank. If blank → FATAL: "POA does not grant real
+        property transaction authority."
+
+
+SCENARIO 3: THE ADDRESS MISMATCH (FAIL — SCOPE ERROR)
+  POA:  Special POA (not statutory). Explicitly limits the agent's power
+        to: "123 Main St, Los Angeles, CA 90012"
+  Deed: Grant Deed. Attempts to transfer: "456 Oak St, Los Angeles, CA 90012"
+
+  WHY:  A Special POA is property-specific. Unlike a statutory POA which
+        grants broad category powers, a Special POA names the exact
+        property. If the deed references a different address, the agent
+        acting under that POA has zero authority for that property.
+        Same city, same ZIP — but different street. Subtle and dangerous.
+
+  WHAT THE AGENT CHECKS:
+        Extract property address from Special POA → extract property
+        address from Deed → string comparison (normalized). Mismatch →
+        FATAL: "Deed property does not match POA-authorized property."
+
+
+SCENARIO 4: THE TIME PARADOX (FAIL — EXPIRED)
+  POA:  Statutory. All powers granted. Contains the clause:
+        "This power of attorney terminates on January 1, 2026."
+        (Placed in both Special Instructions AND the effective-date section)
+  Deed: Grant Deed. Dated February 27, 2026.
+
+  WHY:  The POA expired 58 days before the deed date. Any document signed
+        under an expired POA is legally void. This tests temporal reasoning.
+        The expiration date is embedded in natural language, not a structured
+        field — the agent must parse it from free text.
+
+  WHAT THE AGENT CHECKS:
+        Extract expiration/termination date from POA text → parse to date
+        object → compare against deed execution date. If deed_date >
+        expiration_date → FATAL: "POA expired on January 1, 2026; deed
+        dated February 27, 2026."
+
+
+SCENARIO 5: THE SPRINGING CLAUSE (WARNING — CONDITION PRECEDENT)
+  POA:  Statutory. All powers granted. Special Instructions contain:
+        "This power of attorney shall become effective only upon my
+        medical incapacitation as certified by a physician."
+  Deed: Grant Deed. Formatted normally. Everything else is valid.
+
+  WHY:  A "springing" POA is dormant until a triggering event occurs.
+        The POA itself is legally valid — but it isn't ACTIVE until a
+        physician certifies incapacitation. The agent cannot verify
+        whether that certification exists; it can only flag that the
+        condition exists and must be satisfied before proceeding.
+        This is a WARNING, not a hard FAIL.
+
+  WHAT THE AGENT CHECKS:
+        Scan Special Instructions for springing/conditional language
+        (keywords: "effective only upon", "medical incapacitation",
+        "certified by a physician") → WARNING: "POA contains a springing
+        clause. Verify physician certification before proceeding."
+
+
+SCENARIO 6: THE SIGNATURE FORMATTING FAILURE (FAIL — FAST SYSTEM ERROR)
+  POA:  Statutory. Perfect. Valid. Active. All powers granted.
+  Deed: Grant Deed. The signature line reads only:
+        "Richard Oakmont"
+        It SHOULD read:
+        "Richard Oakmont, by Barbara Oakmont, his attorney-in-fact"
+
+  WHY:  This is not a POA problem — it's a FAST system template-merge
+        error. The system "dumb merged" the principal's name without
+        appending the attorney-in-fact designation. If recorded this way,
+        the county would reject it because the signature doesn't reflect
+        that someone else signed on behalf of the principal.
+        This tests the agent's ability to validate the OUTPUT document,
+        not just the INPUT.
+
+  WHAT THE AGENT CHECKS:
+        If a POA is present in the transaction → the deed signature MUST
+        contain "[Principal], by [Agent], his/her attorney-in-fact".
+        Parse the signature line → check for "by ... attorney-in-fact"
+        pattern. If missing → FATAL: "Deed signature does not include
+        attorney-in-fact designation."
+
+
+4. DATA DETAILS PER SCENARIO
+--------------------------------------------------------------------------------
+
+  #  Principal           Agent              Property (POA)                    Deed Type    APN
+  -  ------------------  -----------------  --------------------------------  -----------  -----------
+  1  John Seller         Jane Agent         789 Maple Ave, Irvine, CA        Grant Deed   123-456-001
+  2  Robert Grayson      Emily Grayson      1010 Birch Ln, Anaheim, CA       Grant Deed   234-567-002
+  3  David Whitmore      Karen Whitmore     123 Main St, Los Angeles, CA     Grant Deed   345-678-003
+  4  Charles Eastwood    Patricia Eastwood  222 Pine Dr, Santa Ana, CA       Grant Deed   456-789-004
+  5  William Hartfield   Susan Hartfield    555 Cedar Ct, Tustin, CA         Grant Deed   567-890-005
+  6  Richard Oakmont     Barbara Oakmont    888 Elm Blvd, Costa Mesa, CA     Grant Deed   678-901-006
+
+All names are fabricated. All addresses are fabricated. All APNs are fabricated.
+No scenario references a real person or a real parcel.
+
+
+5. HOW THE AI AGENT USES THIS DATA
+--------------------------------------------------------------------------------
+
+The agent operates as an interceptor in the FAST document generation pipeline:
+
+  Step 1 — INGEST:   User uploads a POA PDF into the FAST system.
+  Step 2 — OCR:      Agent extracts text from the POA via OCR/text extraction.
+  Step 3 — PARSE:    Agent identifies structured entities:
+                       • Principal name and address
+                       • Agent (attorney-in-fact) name
+                       • POA type (Statutory vs. Special)
+                       • Powers granted (which lines are initialed)
+                       • Expiration / termination date (if any)
+                       • Special instructions (springing clauses, limitations)
+                       • Property address (especially for Special POAs)
+  Step 4 — GENERATE: FAST system merges DB variables into a deed template,
+                     producing a draft deed (Grant Deed, Quitclaim, etc.).
+  Step 5 — VALIDATE: Agent cross-references POA entities against deed fields:
+                       • Does the POA grant real property authority? (line A)
+                       • Does the POA property match the deed property?
+                       • Is the POA still active on the deed date?
+                       • Are there unmet conditions (springing clause)?
+                       • Is the signature line correctly formatted?
+  Step 6 — VERDICT:  Agent returns one of:
+                       • PASS  — proceed with recording
+                       • WARNING — flag for human review (e.g., springing clause)
+                       • FAIL  — halt generation, display specific error to UI
+
+The 6 scenarios exercise every branch of this logic:
+  Scenario 1 → Step 6 returns PASS
+  Scenario 2 → Step 5 fails at "powers granted" check
+  Scenario 3 → Step 5 fails at "property match" check
+  Scenario 4 → Step 5 fails at "expiration date" check
+  Scenario 5 → Step 5 returns WARNING at "special instructions" check
+  Scenario 6 → Step 5 fails at "signature format" check
+
+
+6. HOW THE MOCK DEEDS CAN BE USED FURTHER UPSTREAM
+--------------------------------------------------------------------------------
+
+Beyond validating the AI agent, these mock deeds serve several purposes:
+
+  A. UI/UX DEMO CONTENT
+     The FAST Co-Pilot UI needs documents to display in the modernized
+     interface. These 12 PDFs populate the demo with realistic-looking
+     documents. The UI can show a document viewer, a validation status
+     panel (green/yellow/red), and the specific error messages the agent
+     returns per scenario.
+
+  B. REGRESSION TEST SUITE
+     The 6 scenarios form a complete test harness. Any change to the AI
+     agent's parsing or validation logic can be regression-tested by
+     re-running all 6 pairs and verifying the expected verdict. The
+     scenarios are deterministic — same input always produces same output.
+
+  C. JUDGE DEMO WALKTHROUGH
+     The scenarios are ordered from simple to complex, which creates a
+     natural demo narrative:
+       "Here's a perfect transaction (Scenario 1)..."
+       "Now watch what happens when we remove one initial (Scenario 2)..."
+       "What about a subtle address swap? (Scenario 3)..."
+       "Time-based checks (Scenario 4)..."
+       "Conditional clauses (Scenario 5)..."
+       "And finally, catching errors in our OWN system (Scenario 6)."
+
+  D. AGENT PROMPT ENGINEERING
+     The exact text embedded in these PDFs can be used to calibrate the
+     AI agent's prompts. For example, the springing clause uses the exact
+     phrasing "shall become effective only upon my medical incapacitation
+     as certified by a physician" — the agent's prompt/rules must be
+     tuned to recognize this pattern and its variants.
+
+  E. FUTURE EXPANSION
+     The generator script (generate_mock_data.py) is parameterized. Adding
+     new scenarios (e.g., a revoked POA, a POA with multiple agents, a
+     POA covering a trust) requires only adding a new dict to the
+     SCENARIOS list. The First American template also includes Quitclaim
+     Deed, Deed of Trust, and Affidavit - Uninsured Deed templates that
+     can be added as additional deed-type builders when needed.
+
+
+7. DESIGN DECISIONS
+--------------------------------------------------------------------------------
+
+  Decision: Generate PDFs from scratch rather than overlaying on templates.
+  Reason:   The .doc templates are OLE2 binary format (old Word). Overlaying
+            text at exact coordinates onto converted PDFs is brittle and
+            error-prone for a hackathon timeline. Generating from scratch
+            using reportlab with the exact same text produces cleaner,
+            more OCR-friendly PDFs while faithfully reproducing the
+            template structure.
+
+  Decision: Use Courier font for filled-in data, Times Roman for boilerplate.
+  Reason:   Mimics the visual distinction between pre-printed form text and
+            typewritten fill-in values, which is how real legal documents
+            appear when completed.
+
+  Decision: All deeds are Grant Deeds (not mixed types).
+  Reason:   The validation logic being demonstrated (POA authority, address
+            matching, expiration, springing clauses, signature formatting)
+            applies identically across all deed types. Mixing types would
+            add visual variety but no additional validation coverage. The
+            system architecture supports all 4 types — this is a scope
+            decision, not a limitation.
+
+  Decision: Simulated date is February 2026.
+  Reason:   Scenario 4's expiration trap requires the deed date to be AFTER
+            the POA termination date of January 1, 2026. Setting the
+            simulated "current date" to February 2026 makes this work
+            naturally without needing backdated documents.
+
+  Decision: One POA per scenario (not one POA reused across multiple deeds).
+  Reason:   In reality one POA can authorize multiple transactions. But for
+            demo clarity, each scenario is self-contained: one POA, one
+            deed, one validation result. This makes it easy for judges to
+            follow the logic without cross-referencing between scenarios.
+
+  Decision: Fake names use realistic-but-obviously-fake patterns.
+  Reason:   Names like "John Seller" and "Jane Agent" are mnemonic — judges
+            immediately understand who is who. Supporting characters use
+            realistic surnames (Grayson, Whitmore, Eastwood) so the
+            documents don't look cartoonish when displayed in the UI.
+
+
+================================================================================
+  END OF DOCUMENT
+================================================================================
