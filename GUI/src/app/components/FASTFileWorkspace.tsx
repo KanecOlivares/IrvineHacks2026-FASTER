@@ -166,17 +166,34 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavig
   useEffect(() => {
     if (userEmail && !workspaceLoaded) {
       const loadData = async () => {
-        const saved = await getWorkspace(userEmail);
-        if (saved && saved.transactions && saved.transactions.length > 0) {
-          // Re-create object URLs for Files
-          const restored = saved.transactions.map((t: any) => ({
-            ...t,
-            poaFileUrl: t.originalFile ? URL.createObjectURL(t.originalFile) : t.poaFileUrl
-          }));
-          setTransactions(restored);
-          setCurrentTxId(restored[0].id);
+        try {
+          const saved = await getWorkspace(userEmail);
+          if (saved && saved.transactions && saved.transactions.length > 0) {
+            // Re-create object URLs for Files - VERY IMPORTANT for persistence
+            const restored = saved.transactions.map((t: any) => {
+              let url = t.poaFileUrl;
+              // Safer check: if it exists, try to create URL. 
+              // We check if it's a Blob/File or a stored object that looks like one.
+              if (t.originalFile) {
+                try {
+                  url = URL.createObjectURL(t.originalFile);
+                } catch (e) {
+                  console.error("Failed to create URL for stored file:", e);
+                }
+              }
+              return {
+                ...t,
+                poaFileUrl: url
+              };
+            });
+            setTransactions(restored);
+            setCurrentTxId(restored[0].id);
+          }
+        } catch (err) {
+          console.error("Failed to load workspace:", err);
+        } finally {
+          setWorkspaceLoaded(true);
         }
-        setWorkspaceLoaded(true);
       };
       loadData();
     }
@@ -780,9 +797,19 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavig
 
             <div className="flex-1 bg-gray-200 relative">
               {currentTx?.activeDoc === 'uploaded_poa' ? (
-                <iframe src={currentTx.poaFileUrl} className="w-full h-full border-none" title="POA Viewer" />
+                <iframe 
+                  key={currentTx.poaFileUrl}
+                  src={currentTx.poaFileUrl} 
+                  className="w-full h-full border-none" 
+                  title="POA Viewer" 
+                />
               ) : currentTx?.activeDoc === 'database_deed' ? (
-                <iframe src={currentTx.deedFileUrl} className="w-full h-full border-none" title="Deed Viewer" />
+                <iframe 
+                  key={currentTx.deedFileUrl}
+                  src={currentTx.deedFileUrl} 
+                  className="w-full h-full border-none" 
+                  title="Deed Viewer" 
+                />
               ) : (
                 <div className="flex flex-col items-center justify-center h-full text-gray-400 bg-gray-50 font-sans">
                   <FileText size={100} className="mb-6 opacity-5" />
@@ -843,22 +870,32 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavig
                       </div>
                     </div>
                     {currentResult.status !== 'PASS' && (
-                      <div className="mt-6 flex flex-col items-center space-y-3">
-                        <button 
-                          onClick={() => {
-                            if (currentResult.error_type !== 'EXPIRED_POA' && currentResult.error_type !== 'SPRINGING_CLAUSE') {
-                              startManualEdit();
-                            }
-                          }} 
-                          className={`w-full text-white py-2.5 rounded-xl font-bold text-[11px] uppercase tracking-widest transition-all border-none ${currentResult.status === 'FAIL' ? 'bg-red-600 hover:bg-red-700' : 'bg-amber-600 hover:bg-amber-700'}`}
-                        >
-                          {currentResult.error_type === 'EXPIRED_POA' ? 'Request a ratification of deed' : 
-                           currentResult.error_type === 'SPRINGING_CLAUSE' ? 'Notify and Request Information' : 
-                           'Edit Manually'}
-                        </button>
-                        <button className={`w-full border-2 py-2.5 rounded-xl font-bold text-[11px] uppercase tracking-widest hover:bg-opacity-10 transition-all ${currentResult.status === 'FAIL' ? 'border-red-600 text-red-600 hover:bg-red-50' : 'border-amber-600 text-amber-600 hover:bg-amber-50'}`}>
-                          Auto-fix by AI
-                        </button>
+                      <div className="mt-6 flex flex-col items-center space-y-3 w-full">
+                        {currentResult.error_type === 'ADDRESS_MISMATCH' ? (
+                          <button className="w-full bg-red-600 text-white py-3 rounded-xl font-bold text-[11px] uppercase tracking-widest hover:bg-red-700 transition-all shadow-lg shadow-red-900/20">
+                            Halt Operation
+                          </button>
+                        ) : currentResult.error_type === 'SPRINGING_CLAUSE' ? (
+                          <button className="w-full bg-red-600 text-white py-2.5 rounded-xl font-bold text-[11px] uppercase tracking-widest transition-all hover:bg-red-700 shadow-lg shadow-red-900/20">
+                            Notify and Request Information
+                          </button>
+                        ) : (
+                          <>
+                            <button 
+                              onClick={() => {
+                                if (currentResult.error_type !== 'EXPIRED_POA') {
+                                  startManualEdit();
+                                }
+                              }} 
+                              className={`w-full text-white py-2.5 rounded-xl font-bold text-[11px] uppercase tracking-widest transition-all border-none ${currentResult.status === 'FAIL' ? 'bg-red-600 hover:bg-red-700' : 'bg-amber-600 hover:bg-amber-700'}`}
+                            >
+                              {currentResult.error_type === 'EXPIRED_POA' ? 'Request a ratification of deed' : 'Edit Manually'}
+                            </button>
+                            <button className={`w-full border-2 py-2.5 rounded-xl font-bold text-[11px] uppercase tracking-widest hover:bg-opacity-10 transition-all ${currentResult.status === 'FAIL' ? 'border-red-600 text-red-600 hover:bg-red-50' : 'border-amber-600 text-amber-600 hover:bg-amber-50'}`}>
+                              Auto-fix by AI
+                            </button>
+                          </>
+                        )}
                       </div>
                     )}
                   </div>
