@@ -7,7 +7,7 @@ from fastapi import BackgroundTasks, FastAPI, File, Form, HTTPException, UploadF
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from agent import analyze_document, analyze_poa_and_deed, agent_query, chat_reply, extract_fields
+from agent import analyze_document, analyze_poa_and_deed, agent_query, chat_reply, extract_fields, validate_poa_deed_json
 
 app = FastAPI(title="Property & Title Triage Agent")
 
@@ -20,6 +20,23 @@ app.add_middleware(
 
 # In-memory job store: job_id -> {"status": str, "result": dict | None, "error": str | None}
 jobs: dict[str, dict] = {}
+
+
+class AgentRequest(BaseModel):
+    document_text: str
+    question: str
+    user_context: dict = {}
+
+
+class ChatRequest(BaseModel):
+    job_id: str
+    message: str
+    history: list[dict] = []
+
+
+class ValidatePoaJsonRequest(BaseModel):
+    poa_data: dict
+    deed_data: dict
 
 
 async def _run_poa_deed_analysis(job_id: str, poa_bytes: bytes, deed_bytes: bytes) -> None:
@@ -116,8 +133,30 @@ async def validate_poa(
     return {"job_id": job_id}
 
 
+async def _run_poa_deed_json_analysis(job_id: str, poa_data: dict, deed_data: dict) -> None:
+    try:
+        result = await validate_poa_deed_json(poa_data, deed_data)
+        checklist = result.get("checklist", [])
+        total = len(checklist)
+        passed = sum(1 for item in checklist if item.get("passed"))
+        result["score"] = round(passed / total, 2) if total > 0 else 0.0
+        result["_doc_text"] = json.dumps({"poa_data": poa_data, "deed_data": deed_data}, indent=2)
+        jobs[job_id] = {"status": "complete", "result": result, "error": None}
+    except Exception as e:
+        jobs[job_id] = {"status": "error", "result": None, "error": str(e)}
+
+
+@app.post("/validate-poa-json")
+async def validate_poa_json(background_tasks: BackgroundTasks, req: ValidatePoaJsonRequest):
+    """Accept pre-parsed POA and Deed JSON, validate them, and return a job_id to poll."""
+    job_id = str(uuid.uuid4())
+    jobs[job_id] = {"status": "processing", "result": None, "error": None}
+    background_tasks.add_task(_run_poa_deed_json_analysis, job_id, req.poa_data, req.deed_data)
+    return {"job_id": job_id}
+
+
 @app.post("/chat-poa")
-async def chat_poa(req: "ChatRequest"):
+async def chat_poa(req: ChatRequest):
     """Answer follow-up questions about a completed POA/deed validation job."""
     job = jobs.get(req.job_id)
     if job is None:
@@ -138,12 +177,6 @@ async def chat_poa(req: "ChatRequest"):
     return {"reply": reply}
 
 
-class AgentRequest(BaseModel):
-    document_text: str
-    question: str
-    user_context: dict = {}
-
-
 @app.post("/agent")
 async def agent(req: AgentRequest):
     """Single synchronous endpoint for chatbot-to-chatbot integration.
@@ -156,12 +189,6 @@ async def agent(req: AgentRequest):
 
     result = await agent_query(req.document_text, req.question, req.user_context)
     return result
-
-
-class ChatRequest(BaseModel):
-    job_id: str
-    message: str
-    history: list[dict] = []
 
 
 @app.post("/chat")
