@@ -9,6 +9,7 @@
 ```bash
 cd backend-agent-analyzer
 pip install -r requirements.txt
+uvicorn main:app --reload
 ```
 
 ## 2. Configure Environment
@@ -23,7 +24,6 @@ ANTHROPIC_API_KEY=your_api_key_here
 
 ```bash
 cd GUI
-uvicorn main:app --reload
 ```
 
 The API will be running at **http://localhost:8000**
@@ -41,3 +41,4 @@ The API will be running at **http://localhost:8000**
 ## Notes
 - The `property_rag_database.json` file must be present in the root project folder
 - Analysis runs asynchronously — poll `/status/{job_id}` every 2 seconds until `status: "complete"`
+
