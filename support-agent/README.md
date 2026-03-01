@@ -22,6 +22,14 @@ This service expects the scanner backend (`backend-agent-analyzer`) to be runnin
 - `DOC_SCANNER_BASE_URL` (default: `http://localhost:8001`)
 - `DOC_SCANNER_TIMEOUT_SECONDS` (default: `45`)
 - `DOC_SCANNER_POLL_SECONDS` (default: `1`)
+- `INTENT_LLM_FALLBACK_ENABLED` (default: `false`)
+- `INTENT_LLM_MODEL` (default: `gpt-4o-mini`)
+- `OPENAI_API_KEY` (required only when LLM fallback enabled)
+
+## Intent Detection Strategy
+- Primary: deterministic token/stem/phrase scoring with typo-tolerant matching.
+- Fallback (optional): LLM classifier only when rule confidence is low.
+- Logging includes detection `method`, `confidence`, and `matched_terms`.
 
 ## Endpoints
 - `POST /sessions`
@@ -64,4 +72,3 @@ The script prints:
 
 Runing demo script
 ./demo.sh ../sample_data/sample_POA_DEED_PAIRS/Scenario1_GrantDeed.pdf "Why is my insurance so high" http://localhost:8010
-

@@ -7,7 +7,7 @@ from typing import Any
 from fastapi import HTTPException
 
 from app.clients.doc_scanner_client import DocScannerClient, DocScannerError
-from app.core.intents import Intent, detect_intent, required_slots
+from app.core.intents import Intent, detect_intent_detailed, required_slots
 from app.core.models import MessageResponse, SessionRecord
 from app.core.normalization import normalize_scanner_output
 from app.core.risk_policy import apply_risk_policy
@@ -52,8 +52,15 @@ class SupportOrchestrator:
         session.messages.append({"role": "user", "content": user_message})
 
         if session.intent is None:
-            detected = detect_intent(user_message)
-            if detected is None:
+            detection = await detect_intent_detailed(user_message)
+            if detection.intent is None:
+                logger.info(
+                    "intent_detection session_id=%s method=%s confidence=%.2f matched_terms=%s intent=None",
+                    session.session_id,
+                    detection.method,
+                    detection.confidence,
+                    detection.matched_terms,
+                )
                 session.state = SessionState.WAITING_FOR_QUERY
                 return MessageResponse(
                     reply_text=(
@@ -64,7 +71,15 @@ class SupportOrchestrator:
                     intent=session.intent,
                     missing_slots=[],
                 )
-            session.intent = detected.value
+            session.intent = detection.intent.value
+            logger.info(
+                "intent_detection session_id=%s method=%s confidence=%.2f matched_terms=%s intent=%s",
+                session.session_id,
+                detection.method,
+                detection.confidence,
+                detection.matched_terms,
+                session.intent,
+            )
 
         session.slots["user_question"] = user_message
         missing_slots = _missing_slots(session)
