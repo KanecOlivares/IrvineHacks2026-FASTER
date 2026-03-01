@@ -23,7 +23,19 @@ REQUIRED_SLOTS = {
 
 def detect_intent(message: str) -> Intent | None:
     text = (message or "").lower()
+    # Exact trigger phrase support from spec.
     if any(phrase in text for phrase in TRIGGER_PHRASES):
+        return Intent.ANALYZE_DEED_TITLE_RISK
+
+    # Minimal phrase-variant handling so common wording still maps
+    # to the single supported intent.
+    has_insurance = "insurance" in text
+    has_high = "high" in text or "expensive" in text
+    has_title_risk = "title" in text and "risk" in text
+    has_safety = "safe" in text
+    has_quitclaim = "quitclaim" in text
+
+    if (has_insurance and has_high) or has_title_risk or has_safety or has_quitclaim:
         return Intent.ANALYZE_DEED_TITLE_RISK
     return None
 
