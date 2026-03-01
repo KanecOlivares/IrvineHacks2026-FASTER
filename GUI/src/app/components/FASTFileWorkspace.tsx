@@ -478,11 +478,16 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavig
 
   const updateCorrection = (field: 'address', value: string) => {
     if (!currentTxId || !currentTx) return;
-    
-    setTransactions(prev => prev.map(t => 
-      t.id === currentTxId ? { 
-        ...t, 
-        manualCorrections: { ...t.manualCorrections, [field]: value },
+    setTransactions(prev => prev.map(t =>
+      t.id === currentTxId ? { ...t, manualCorrections: { ...t.manualCorrections, [field]: value } } : t
+    ));
+  };
+
+  const commitCorrectionToAudit = (field: 'address', value: string) => {
+    if (!currentTxId || !currentTx || !value.trim()) return;
+    setTransactions(prev => prev.map(t =>
+      t.id === currentTxId ? {
+        ...t,
         auditHistory: [
           ...t.auditHistory,
           {
@@ -853,7 +858,7 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavig
                     </div>
                   </div>
                   <div className="space-y-3">
-                    <button onClick={runSmartMerge} className="w-full bg-red-600 text-white py-3 rounded-xl font-bold text-[11px] uppercase tracking-widest hover:bg-red-700 transition-all flex items-center justify-center gap-2 shadow-lg shadow-red-900/20"><Save size={14} /> Submit Update</button>
+                    <button onClick={() => { if (currentTx?.manualCorrections.address) commitCorrectionToAudit('address', currentTx.manualCorrections.address); runSmartMerge(); }} className="w-full bg-red-600 text-white py-3 rounded-xl font-bold text-[11px] uppercase tracking-widest hover:bg-red-700 transition-all flex items-center justify-center gap-2 shadow-lg shadow-red-900/20"><Save size={14} /> Submit Update</button>
                     <button onClick={cancelManualEdit} className="w-full bg-gray-50 border border-gray-200 text-gray-500 py-3 rounded-xl font-bold text-[11px] uppercase tracking-widest hover:bg-gray-100 transition-all text-gray-900">Discard</button>
                   </div>
                 </div>
