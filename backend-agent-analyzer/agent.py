@@ -110,6 +110,19 @@ def _extract_pdf_text(pdf_bytes: bytes) -> str:
     return full_text
 
 
+def _fmt_ctx(user_context: dict) -> str:
+    """Format user context cleanly, replacing None/missing values with 'Not provided'."""
+    budget = user_context.get("monthly_budget")
+    credit = user_context.get("credit_score")
+    savings = user_context.get("savings")
+    return (
+        f"- Address: {user_context.get('address') or 'Not provided'}\n"
+        f"- Monthly Budget: {f'${budget:,}' if budget else 'Not provided'}\n"
+        f"- Credit Score: {credit if credit else 'Not provided'}\n"
+        f"- Savings: {f'${savings:,}' if savings else 'Not provided'}"
+    )
+
+
 def _build_rag_context() -> str:
     """Format the RAG database into a compact string for the prompt."""
     lines = []
@@ -172,10 +185,7 @@ async def analyze_document(pdf_bytes: bytes, user_context: dict) -> dict:
 {doc_text}
 
 USER CONTEXT:
-- Address: {user_context.get("address", "Not provided")}
-- Monthly Budget: ${user_context.get("monthly_budget", "Not provided")}
-- Credit Score: {user_context.get("credit_score", "Not provided")}
-- Savings: ${user_context.get("savings", "Not provided")}
+{_fmt_ctx(user_context)}
 
 KNOWLEDGE BASE:
 {rag_context}
@@ -217,10 +227,7 @@ async def agent_query(document_text: str, question: str, user_context: dict) -> 
 {document_text}
 
 USER CONTEXT:
-- Address: {user_context.get("address", "Not provided")}
-- Monthly Budget: ${user_context.get("monthly_budget", "Not provided")}
-- Credit Score: {user_context.get("credit_score", "Not provided")}
-- Savings: ${user_context.get("savings", "Not provided")}
+{_fmt_ctx(user_context)}
 
 KNOWLEDGE BASE:
 {rag_context}

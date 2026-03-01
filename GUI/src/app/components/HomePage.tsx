@@ -11,14 +11,15 @@ import {
   Zap,
   CheckCircle2
 } from 'lucide-react';
-import eagleLogo from 'figma:asset/dcb628701dcf35b1bee40f33124215e7487dba09.png';
+const eagleLogo = '/logo.png';
 
 interface HomePageProps {
   onNavigateToFaster: () => void;
+  onNavigateToAnalyzer?: () => void;
   scrollToSection?: string | null;
 }
 
-export function HomePage({ onNavigateToFaster, scrollToSection }: HomePageProps) {
+export function HomePage({ onNavigateToFaster, onNavigateToAnalyzer, scrollToSection }: HomePageProps) {
   useEffect(() => {
     if (scrollToSection) {
       const element = document.getElementById(scrollToSection);
@@ -46,27 +47,34 @@ export function HomePage({ onNavigateToFaster, scrollToSection }: HomePageProps)
           </button>
           
           <div className="hidden md:flex items-center gap-8">
-            <button 
+            <button
               onClick={scrollToTop}
               className="text-[#0066CC] font-semibold text-sm flex items-center gap-2 transition-colors relative"
             >
               Home
               <div className="absolute -bottom-1 left-0 right-0 h-0.5 bg-[#0066CC]"></div>
             </button>
-            <button 
+            <button
               onClick={onNavigateToFaster}
               className="text-gray-600 font-semibold text-sm flex items-center gap-2 hover:text-[#004B87] transition-colors"
             >
               <Zap size={16} fill="currentColor" />
               Faster
             </button>
-            <button 
+            <button
+              onClick={onNavigateToAnalyzer}
+              className="text-gray-600 font-semibold text-sm flex items-center gap-2 hover:text-[#004B87] transition-colors"
+            >
+              <Search size={16} />
+              Analyzer
+            </button>
+            <button
               onClick={() => document.getElementById('mission')?.scrollIntoView({ behavior: 'smooth' })}
               className="text-gray-600 font-semibold text-sm hover:text-[#004B87] transition-colors"
             >
               Mission
             </button>
-            <button 
+            <button
               onClick={() => document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })}
               className="text-gray-600 font-semibold text-sm hover:text-[#004B87] transition-colors"
             >
@@ -108,14 +116,17 @@ export function HomePage({ onNavigateToFaster, scrollToSection }: HomePageProps)
               Experience unparalleled speed and security in your real estate transactions. FASTER combines industry expertise with cutting-edge automation.
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
-              <button 
+              <button
                 onClick={onNavigateToFaster}
                 className="px-8 py-4 bg-[#004B87] text-white font-bold rounded-lg text-lg hover:bg-[#003666] flex items-center justify-center gap-2 transition-all shadow-xl shadow-blue-900/20"
               >
                 Launch Workspace <ChevronRight size={20} />
               </button>
-              <button className="px-8 py-4 bg-white text-[#004B87] font-bold rounded-lg text-lg border-2 border-[#004B87] hover:bg-blue-50 transition-all">
-                Learn Our Process
+              <button
+                onClick={onNavigateToAnalyzer}
+                className="px-8 py-4 bg-white text-[#004B87] font-bold rounded-lg text-lg border-2 border-[#004B87] hover:bg-blue-50 flex items-center justify-center gap-2 transition-all"
+              >
+                <Search size={20} /> Analyze Property
               </button>
             </div>
           </motion.div>
