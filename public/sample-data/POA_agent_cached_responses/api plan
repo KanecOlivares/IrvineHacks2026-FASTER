@@ -1,0 +1,169 @@
+ FAST Co-Pilot Validation API — Implementation Plan
+
+ Context
+
+ We need to build the backend validation service for the FAST Co-Pilot hackathon project. This is a FastAPI server that
+ receives a POA PDF and a Deed PDF, uses Gemini to parse and validate them, and returns a structured verdict
+ (PASS/WARNING/FAIL) with specific error messages matching the UI card states defined in UI_DESIGN_BRIEF.txt.
+
+ Architecture
+
+ Frontend clicks "Smart Merge & Validate"
+         │
+         ▼
+ POST /validate  (POA file + Deed file)
+         │
+         ├── Step 1: Gemini parses POA → structured JSON (principal, agent, powers, expiration, etc.)
+         ├── Step 2: Gemini parses Deed → structured JSON (grantor, grantee, property, signature, date)
+         ├── Step 3: Gemini cross-references POA vs Deed → validation verdict with legal reasoning
+         │
+         ▼
+ JSON Response → { status, error_type, title, message, checklist, event_log_entries }
+
+ Project Location
+
+ /Users/igonzalez/Downloads/IrvineHack/Irvhc/fast-copilot-api/
+
+ Separate folder with its own .venv, requirements.txt, and README.md.
+ The mock data stays in ../mock_fast_data/ (the data generator is its own thing).
+
+ Files to Create
+
+ 1. fast-copilot-api/main.py — FastAPI app
+
+ - Single POST /validate endpoint
+ - Accepts two PDF file uploads (poa_file, deed_file)
+ - Also add GET /health for sanity check
+ - CORS middleware enabled (frontend will call from different port)
+
+ 2. fast-copilot-api/gemini_client.py — Gemini interaction layer
+
+ - Initialize google.genai.Client with os.getenv("GEMINI_API_KEY")
+ - Model: gemini-2.5-flash
+ - parse_poa(pdf_bytes) — Sends POA PDF to Gemini with a prompt to extract:
+   - principal_name, principal_address
+   - agent_name
+   - poa_type (statutory / special)
+   - powers_granted (dict of line A-N → initialed or not)
+   - real_property_authorized (bool)
+   - expiration_date (string or null)
+   - special_instructions (string or null)
+   - springing_clause (bool)
+   - property_address (for Special POAs)
+   - is_notarized (bool)
+ - parse_deed(pdf_bytes) — Sends Deed PDF to Gemini with a prompt to extract:
+   - grantor_name
+   - grantee_name
+   - property_address
+   - apn
+   - deed_date
+   - signature_line (exact text)
+   - deed_type
+   - order_no (for event log + UI display, not validation)
+   - escrow_no (for event log + UI display, not validation)
+ - validate_transaction(poa_data, deed_data) — Sends both parsed datasets to Gemini with an underwriting prompt asking
+ it to:
+   - Check all 5 validation rules
+   - Return a structured verdict with status, error_type, title, message, and a checklist
+ - All three functions use response_mime_type="application/json" with Pydantic schemas for structured output
+
+ 3. fast-copilot-api/schemas.py — Pydantic models
+
+ - POAData — structured output from POA parsing
+ - DeedData — structured output from Deed parsing
+ - ValidationCheck — individual checklist item (name, passed, detail)
+ - EventLogEntry — timestamp, actor, action, severity
+ - ValidationResult — the full response:
+ {
+   status: "PASS" | "WARNING" | "FAIL",
+   error_type: "NONE" | "MISSING_POWER" | "ADDRESS_MISMATCH" | "EXPIRED_POA" | "SPRINGING_CLAUSE" | "SIGNATURE_FORMAT",
+   title: "Execution Validated",
+   message: "Statutory POA verified...",
+   checklist: [...],
+   auto_fix: { field: "signature", current: "...", corrected: "..." } | null,
+   event_log: [...]
+ }
+
+ 4. fast-copilot-api/prompts.py — Prompt templates
+
+ - POA_EXTRACTION_PROMPT — detailed instructions for Gemini to parse a POA
+ - DEED_EXTRACTION_PROMPT — detailed instructions for Gemini to parse a Deed
+ - VALIDATION_PROMPT — the underwriting prompt that tells Gemini the 5 rules to check and the exact output format
+
+ 5. fast-copilot-api/requirements.txt (new, standalone)
+
+ fastapi
+ uvicorn
+ google-genai
+ python-multipart
+ pydantic
+ python-dotenv
+
+ 6. fast-copilot-api/README.md
+
+ - What this service does
+ - How to set up (venv, install, env var)
+ - How to run
+ - How to test with curl
+
+ 7. fast-copilot-api/.env.example
+
+ GEMINI_API_KEY=your-key-here
+
+ API Response Format
+
+ The /validate endpoint returns JSON that maps directly to the UI card states:
+
+ {
+   "status": "FAIL",
+   "error_type": "ADDRESS_MISMATCH",
+   "title": "Invalid Scope of Authority",
+   "message": "The uploaded Special POA restricts authority to '123 Main St, Los Angeles, CA 90012'. The current
+ transaction is for '456 Oak St, Los Angeles, CA 90012'. The Agent does not have the legal authority to sign this Grant
+ Deed.",
+   "checklist": [
+     {"name": "POA Type", "passed": true, "detail": "Special POA"},
+     {"name": "Real Property Authority", "passed": true, "detail": "Granted via Special POA scope"},
+     {"name": "Property Address", "passed": false, "detail": "POA: 123 Main St ≠ Deed: 456 Oak St"},
+     {"name": "Expiration", "passed": true, "detail": "No termination date"},
+     {"name": "Special Instructions", "passed": true, "detail": "None"},
+     {"name": "Signature Block", "passed": true, "detail": "Compliant"}
+   ],
+   "auto_fix": null,
+   "event_log": [
+     {"timestamp": "2026-02-28T10:15:01", "actor": "Co-Pilot", "action": "POA parsed — Principal: David Whitmore, Agent:
+  Karen Whitmore", "severity": "info"},
+     {"timestamp": "2026-02-28T10:15:02", "actor": "Co-Pilot", "action": "Deed parsed — Property: 456 Oak St, Los
+ Angeles, CA", "severity": "info"},
+     {"timestamp": "2026-02-28T10:15:03", "actor": "Co-Pilot", "action": "FATAL — POA property does not match deed
+ property. Generation halted.", "severity": "error"}
+   ],
+   "poa_data": { ... },
+   "deed_data": { ... }
+ }
+
+ How to Run
+
+ cd /Users/igonzalez/Downloads/IrvineHack/Irvhc/fast-copilot-api
+ python3 -m venv .venv
+ source .venv/bin/activate
+ pip install -r requirements.txt
+ cp .env.example .env   # then add your GEMINI_API_KEY
+ uvicorn main:app --reload --port 8000
+
+ Test with:
+ curl -X POST http://localhost:8000/validate \
+   -F "poa_file=@../mock_fast_data/Scenario2_POA.pdf" \
+   -F "deed_file=@../mock_fast_data/Scenario2_GrantDeed.pdf"
+
+ Verification
+
+ 1. Start the server, hit /health to confirm it's running
+ 2. Send each of the 6 scenario pairs to /validate
+ 3. Verify:
+   - Scenario 1 → status: "PASS"
+   - Scenario 2 → status: "FAIL", error_type: "MISSING_POWER"
+   - Scenario 3 → status: "FAIL", error_type: "ADDRESS_MISMATCH"
+   - Scenario 4 → status: "FAIL", error_type: "EXPIRED_POA"
+   - Scenario 5 → status: "WARNING", error_type: "SPRINGING_CLAUSE"
+   - Scenario 6 → status: "WARNING", error_type: "SIGNATURE_FORMAT", auto_fix is populated
