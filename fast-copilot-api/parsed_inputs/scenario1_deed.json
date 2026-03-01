@@ -1,0 +1,11 @@
+{
+  "grantor_name": "John Seller",
+  "grantee_name": "Michael Buyer",
+  "property_address": "789 Maple Ave, Irvine, CA 92618",
+  "apn": "123-456-001",
+  "deed_date": "February 27, 2026",
+  "signature_line": "John Seller, by Jane Agent, his attorney-in-fact",
+  "deed_type": "GRANT DEED",
+  "order_no": "FA-2026-00101",
+  "escrow_no": "ESC-2026-00101"
+}

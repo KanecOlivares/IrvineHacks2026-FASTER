@@ -1,0 +1,28 @@
+{
+  "principal_name": "Charles Eastwood",
+  "principal_address": "400 Civic Center Dr, Santa Ana, CA 92701",
+  "agent_name": "Patricia Eastwood",
+  "poa_type": "statutory",
+  "powers_granted": {
+    "A": true,
+    "B": false,
+    "C": false,
+    "D": false,
+    "E": true,
+    "F": false,
+    "G": false,
+    "H": false,
+    "I": false,
+    "J": false,
+    "K": false,
+    "L": false,
+    "M": false,
+    "N": false
+  },
+  "real_property_authorized": true,
+  "expiration_date": "January 1, 2026",
+  "special_instructions": "This power of attorney terminates on January 1, 2026.",
+  "springing_clause": false,
+  "property_address": null,
+  "is_notarized": true
+}
