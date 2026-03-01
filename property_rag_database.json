@@ -1,0 +1,2158 @@
+[
+  {
+    "id": "OC_G_001",
+    "text": "Monthly payment of $3,200 is well within the user's $4,000 budget.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Financial",
+      "risk_score": 0.13,
+      "reasoning": "This property meets the standard criteria for financial stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_002",
+    "text": "User's savings of $150,000 covers down payment plus a 20% repair buffer.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Financial",
+      "risk_score": 0.02,
+      "reasoning": "This property meets the standard criteria for financial stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_003",
+    "text": "Credit score of 800 qualifies for lowest interest rates, minimizing monthly cost.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Financial",
+      "risk_score": 0.03,
+      "reasoning": "This property meets the standard criteria for financial stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_004",
+    "text": "Property price is 5% below the average OC comparable for this square footage.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Financial",
+      "risk_score": 0.11,
+      "reasoning": "This property meets the standard criteria for financial stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_005",
+    "text": "HOA is $0, allowing full budget allocation to mortgage principal.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Financial",
+      "risk_score": 0.1,
+      "reasoning": "This property meets the standard criteria for financial stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_006",
+    "text": "Estimated monthly rent is 1.2x the monthly mortgage payment, suggesting high investment value.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Financial",
+      "risk_score": 0.1,
+      "reasoning": "This property meets the standard criteria for financial stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_007",
+    "text": "No major renovation costs; repair estimate is under $2,000 for cosmetic touch-ups.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Financial",
+      "risk_score": 0.02,
+      "reasoning": "This property meets the standard criteria for financial stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_008",
+    "text": "Seller offering $10,000 credit towards closing costs.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Financial",
+      "risk_score": 0.08,
+      "reasoning": "This property meets the standard criteria for financial stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_009",
+    "text": "Property tax assessment is significantly lower than current market value.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Financial",
+      "risk_score": 0.11,
+      "reasoning": "This property meets the standard criteria for financial stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_010",
+    "text": "Home price aligns perfectly with the 'Estimated_price' generated from local OC data.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Financial",
+      "risk_score": 0.0,
+      "reasoning": "This property meets the standard criteria for financial stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_011",
+    "text": "Low interest rate lock confirmed, ensuring monthly budget stability.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Financial",
+      "risk_score": 0.02,
+      "reasoning": "This property meets the standard criteria for financial stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_012",
+    "text": "Utility costs are subsidized by solar panels already installed on the property.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Financial",
+      "risk_score": 0.1,
+      "reasoning": "This property meets the standard criteria for financial stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_013",
+    "text": "Monthly budget shows a $500 surplus after all housing expenses and HOA.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Financial",
+      "risk_score": 0.12,
+      "reasoning": "This property meets the standard criteria for financial stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_014",
+    "text": "Down payment assistance program eligibility confirmed for this address.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Financial",
+      "risk_score": 0.01,
+      "reasoning": "This property meets the standard criteria for financial stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_015",
+    "text": "Property is priced at the low end of its OC neighborhood bracket.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Financial",
+      "risk_score": 0.03,
+      "reasoning": "This property meets the standard criteria for financial stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_016",
+    "text": "Visual inspection shows no signs of foundation cracking or settling.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Structural",
+      "risk_score": 0.06,
+      "reasoning": "This property meets the standard criteria for structural stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_017",
+    "text": "Plumbing is modern PEX/Copper; no evidence of below-grade issues.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Structural",
+      "risk_score": 0.0,
+      "reasoning": "This property meets the standard criteria for structural stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_018",
+    "text": "Roof was replaced in 2022; estimated life remaining is 20+ years.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Structural",
+      "risk_score": 0.03,
+      "reasoning": "This property meets the standard criteria for structural stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_019",
+    "text": "High-efficiency insulation detected in attic and walls, reducing energy costs.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Structural",
+      "risk_score": 0.0,
+      "reasoning": "This property meets the standard criteria for structural stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_020",
+    "text": "Windows are double-paned and well-sealed for sound and thermal insulation.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Structural",
+      "risk_score": 0.1,
+      "reasoning": "This property meets the standard criteria for structural stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_021",
+    "text": "Kitchen and bathroom plumbing fixtures are newly installed and leak-free.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Structural",
+      "risk_score": 0.03,
+      "reasoning": "This property meets the standard criteria for structural stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_022",
+    "text": "HVAC system is under warranty and registered low decibels on audio scan.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Structural",
+      "risk_score": 0.09,
+      "reasoning": "This property meets the standard criteria for structural stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_023",
+    "text": "Electrical panel is updated to 200 Amps with modern circuit breakers.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Structural",
+      "risk_score": 0.05,
+      "reasoning": "This property meets the standard criteria for structural stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_024",
+    "text": "Garage structure is sound with no signs of pest or moisture damage.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Structural",
+      "risk_score": 0.13,
+      "reasoning": "This property meets the standard criteria for structural stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_025",
+    "text": "Property images show clean stucco with no moisture staining or bulging.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Structural",
+      "risk_score": 0.04,
+      "reasoning": "This property meets the standard criteria for structural stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_026",
+    "text": "Interior repairs are minor: one broken light fixture and small drywall scuffs.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Structural",
+      "risk_score": 0.13,
+      "reasoning": "This property meets the standard criteria for structural stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_027",
+    "text": "Sewer line scan shows clear path with no root intrusion.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Structural",
+      "risk_score": 0.07,
+      "reasoning": "This property meets the standard criteria for structural stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_028",
+    "text": "Attic is dry and shows excellent ventilation; no mold detected.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Structural",
+      "risk_score": 0.07,
+      "reasoning": "This property meets the standard criteria for structural stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_029",
+    "text": "Flooring is high-durability tile with no signs of buckling or water damage.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Structural",
+      "risk_score": 0.1,
+      "reasoning": "This property meets the standard criteria for structural stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_030",
+    "text": "All built-in appliances are functional and verified in recent dated scans.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Structural",
+      "risk_score": 0.06,
+      "reasoning": "This property meets the standard criteria for structural stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_031",
+    "text": "Property sound scan registers 40dB, well below the quiet residential limit.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Environmental",
+      "risk_score": 0.1,
+      "reasoning": "This property meets the standard criteria for environmental stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_032",
+    "text": "Located 2 miles from the nearest freeway; no traffic noise detected.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Environmental",
+      "risk_score": 0.04,
+      "reasoning": "This property meets the standard criteria for environmental stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_033",
+    "text": "Surrounded by residential properties; no data centers or industrial hubs nearby.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Environmental",
+      "risk_score": 0.02,
+      "reasoning": "This property meets the standard criteria for environmental stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_034",
+    "text": "Outdoor air quality index is consistently 'Good' for this OC sector.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Environmental",
+      "risk_score": 0.07,
+      "reasoning": "This property meets the standard criteria for environmental stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_035",
+    "text": "Property is not located in a high-risk flood or fire zone.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Environmental",
+      "risk_score": 0.1,
+      "reasoning": "This property meets the standard criteria for environmental stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_036",
+    "text": "Natural tree canopy provides shade and lowers local ambient temperature.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Environmental",
+      "risk_score": 0.1,
+      "reasoning": "This property meets the standard criteria for environmental stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_037",
+    "text": "Located on a quiet cul-de-sac with no through-traffic noise.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Environmental",
+      "risk_score": 0.09,
+      "reasoning": "This property meets the standard criteria for environmental stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_038",
+    "text": "Local park and green space located within walking distance (0.3 miles).",
+    "metadata": {
+      "classification": "good",
+      "domain": "Environmental",
+      "risk_score": 0.13,
+      "reasoning": "This property meets the standard criteria for environmental stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_039",
+    "text": "Dated scans confirm consistent 'quiet' environment at various times of day.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Environmental",
+      "risk_score": 0.06,
+      "reasoning": "This property meets the standard criteria for environmental stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_040",
+    "text": "Property layout maximizes natural light without excessive solar heat gain.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Environmental",
+      "risk_score": 0.02,
+      "reasoning": "This property meets the standard criteria for environmental stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_041",
+    "text": "Nearby commercial activity is limited to low-noise retail and dining.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Environmental",
+      "risk_score": 0.03,
+      "reasoning": "This property meets the standard criteria for environmental stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_042",
+    "text": "Street lighting is modern and doesn't cause light pollution in bedrooms.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Environmental",
+      "risk_score": 0.07,
+      "reasoning": "This property meets the standard criteria for environmental stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_043",
+    "text": "Property is up-wind from any industrial or high-traffic zones.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Environmental",
+      "risk_score": 0.01,
+      "reasoning": "This property meets the standard criteria for environmental stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_044",
+    "text": "Neighborhood density is low, ensuring privacy and minimal noise transfer.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Environmental",
+      "risk_score": 0.01,
+      "reasoning": "This property meets the standard criteria for environmental stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_045",
+    "text": "Proximity to high-rated schools adds value without noise impact.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Environmental",
+      "risk_score": 0.02,
+      "reasoning": "This property meets the standard criteria for environmental stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_046",
+    "text": "HOA fees are $150, which is exactly 12.5% of the user's monthly budget.",
+    "metadata": {
+      "classification": "good",
+      "domain": "HOA",
+      "risk_score": 0.04,
+      "reasoning": "This property meets the standard criteria for hoa stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_047",
+    "text": "HOA covers all exterior maintenance, roof repair, and water costs.",
+    "metadata": {
+      "classification": "good",
+      "domain": "HOA",
+      "risk_score": 0.13,
+      "reasoning": "This property meets the standard criteria for hoa stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_048",
+    "text": "Community rules are reasonable and allow for the user's pet requirements.",
+    "metadata": {
+      "classification": "good",
+      "domain": "HOA",
+      "risk_score": 0.05,
+      "reasoning": "This property meets the standard criteria for hoa stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_049",
+    "text": "HOA has a high reserve fund (over $1M), minimizing special assessment risk.",
+    "metadata": {
+      "classification": "good",
+      "domain": "HOA",
+      "risk_score": 0.12,
+      "reasoning": "This property meets the standard criteria for hoa stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_050",
+    "text": "HOA fees have not increased in the last five years.",
+    "metadata": {
+      "classification": "good",
+      "domain": "HOA",
+      "risk_score": 0.0,
+      "reasoning": "This property meets the standard criteria for hoa stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_051",
+    "text": "Common areas are well-maintained as verified in multiple user scans.",
+    "metadata": {
+      "classification": "good",
+      "domain": "HOA",
+      "risk_score": 0.09,
+      "reasoning": "This property meets the standard criteria for hoa stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_052",
+    "text": "HOA allows for short-term rental or ADU construction (potential feature).",
+    "metadata": {
+      "classification": "good",
+      "domain": "HOA",
+      "risk_score": 0.02,
+      "reasoning": "This property meets the standard criteria for hoa stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_053",
+    "text": "No pending lawsuits or litigation involving the Homeowners Association.",
+    "metadata": {
+      "classification": "good",
+      "domain": "HOA",
+      "risk_score": 0.06,
+      "reasoning": "This property meets the standard criteria for hoa stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_054",
+    "text": "HOA board is responsive and has a high satisfaction rating from residents.",
+    "metadata": {
+      "classification": "good",
+      "domain": "HOA",
+      "risk_score": 0.06,
+      "reasoning": "This property meets the standard criteria for hoa stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_055",
+    "text": "Monthly fee includes high-speed fiber internet and security monitoring.",
+    "metadata": {
+      "classification": "good",
+      "domain": "HOA",
+      "risk_score": 0.08,
+      "reasoning": "This property meets the standard criteria for hoa stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_056",
+    "text": "Amenities include a pool and gym that are included in the basic fee.",
+    "metadata": {
+      "classification": "good",
+      "domain": "HOA",
+      "risk_score": 0.14,
+      "reasoning": "This property meets the standard criteria for hoa stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_057",
+    "text": "HOA allows for individual solar installation on roofs.",
+    "metadata": {
+      "classification": "good",
+      "domain": "HOA",
+      "risk_score": 0.08,
+      "reasoning": "This property meets the standard criteria for hoa stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_058",
+    "text": "Maintenance schedule is transparent and updated monthly for residents.",
+    "metadata": {
+      "classification": "good",
+      "domain": "HOA",
+      "risk_score": 0.14,
+      "reasoning": "This property meets the standard criteria for hoa stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_059",
+    "text": "HOA standards maintain high curb appeal and property value in OC.",
+    "metadata": {
+      "classification": "good",
+      "domain": "HOA",
+      "risk_score": 0.07,
+      "reasoning": "This property meets the standard criteria for hoa stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_060",
+    "text": "Special assessments have occurred once in 10 years and were minor.",
+    "metadata": {
+      "classification": "good",
+      "domain": "HOA",
+      "risk_score": 0.06,
+      "reasoning": "This property meets the standard criteria for hoa stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_061",
+    "text": "Listing screening confirms the seller is the verified owner of record.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Safety/Fraud",
+      "risk_score": 0.09,
+      "reasoning": "This property meets the standard criteria for safety/fraud stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_062",
+    "text": "Property address is mandatory and matches all public county records.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Safety/Fraud",
+      "risk_score": 0.05,
+      "reasoning": "This property meets the standard criteria for safety/fraud stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_063",
+    "text": "Dated scans show consistent occupancy and maintenance by the owner.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Safety/Fraud",
+      "risk_score": 0.14,
+      "reasoning": "This property meets the standard criteria for safety/fraud stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_064",
+    "text": "No history of fraudulent listings or unfair price spikes for this address.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Safety/Fraud",
+      "risk_score": 0.07,
+      "reasoning": "This property meets the standard criteria for safety/fraud stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_065",
+    "text": "All property images are recent and verified by timestamp metadata.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Safety/Fraud",
+      "risk_score": 0.13,
+      "reasoning": "This property meets the standard criteria for safety/fraud stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_066",
+    "text": "Listing includes a full disclosure package with no hidden clauses.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Safety/Fraud",
+      "risk_score": 0.0,
+      "reasoning": "This property meets the standard criteria for safety/fraud stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_067",
+    "text": "User_score is 0.98 based on complete and verified listing inputs.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Safety/Fraud",
+      "risk_score": 0.02,
+      "reasoning": "This property meets the standard criteria for safety/fraud stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_068",
+    "text": "Property has a clean title with no liens or encumbrances.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Safety/Fraud",
+      "risk_score": 0.09,
+      "reasoning": "This property meets the standard criteria for safety/fraud stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_069",
+    "text": "Dated scans from 3 different users show identical property condition.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Safety/Fraud",
+      "risk_score": 0.07,
+      "reasoning": "This property meets the standard criteria for safety/fraud stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_070",
+    "text": "Escrow is being handled by a reputable, long-standing title company.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Safety/Fraud",
+      "risk_score": 0.13,
+      "reasoning": "This property meets the standard criteria for safety/fraud stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_071",
+    "text": "Listing information perfectly matches the physical site 'tour' data.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Safety/Fraud",
+      "risk_score": 0.11,
+      "reasoning": "This property meets the standard criteria for safety/fraud stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_072",
+    "text": "Safety score is high due to low local crime and high transparency.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Safety/Fraud",
+      "risk_score": 0.08,
+      "reasoning": "This property meets the standard criteria for safety/fraud stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_G_073",
+    "text": "Security features include a gated entrance and 24/7 patrol.",
+    "metadata": {
+      "classification": "good",
+      "domain": "Safety/Fraud",
+      "risk_score": 0.1,
+      "reasoning": "This property meets the standard criteria for safety/fraud stability.",
+      "next_steps": "Proceed with standard due diligence and tour."
+    }
+  },
+  {
+    "id": "OC_B_001",
+    "text": "HOA is $600 while budget gap is only $200. This exceeds the 50% variance threshold.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Financial",
+      "risk_score": 0.94,
+      "reasoning": "Flagged due to high-risk financial anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_002",
+    "text": "Monthly payment is $4,100, exceeding the user's hard budget of $4,000.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Financial",
+      "risk_score": 0.9,
+      "reasoning": "Flagged due to high-risk financial anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_003",
+    "text": "Credit score of 580 results in high interest rates, pushing monthly payment over limit.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Financial",
+      "risk_score": 0.97,
+      "reasoning": "Flagged due to high-risk financial anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_004",
+    "text": "Savings are insufficient to cover closing costs and the required repair buffer.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Financial",
+      "risk_score": 0.82,
+      "reasoning": "Flagged due to high-risk financial anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_005",
+    "text": "Property is overpriced by 15% compared to similar square footage in Orange County.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Financial",
+      "risk_score": 0.89,
+      "reasoning": "Flagged due to high-risk financial anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_006",
+    "text": "Hidden 'Administrative' fees in the contract add $200 to monthly costs.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Financial",
+      "risk_score": 0.79,
+      "reasoning": "Flagged due to high-risk financial anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_007",
+    "text": "Property tax rate is significantly higher due to local Mello-Roos assessments.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Financial",
+      "risk_score": 0.87,
+      "reasoning": "Flagged due to high-risk financial anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_008",
+    "text": "Listing shows a 'cash only' requirement, excluding users with mortgage budgets.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Financial",
+      "risk_score": 0.8,
+      "reasoning": "Flagged due to high-risk financial anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_009",
+    "text": "Budget analysis shows zero emergency buffer after mortgage and HOA payments.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Financial",
+      "risk_score": 0.88,
+      "reasoning": "Flagged due to high-risk financial anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_010",
+    "text": "Estimated price does not include high-cost OC special assessments found in dated scans.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Financial",
+      "risk_score": 0.8,
+      "reasoning": "Flagged due to high-risk financial anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_011",
+    "text": "Listing price is 20% above the automated valuation 'User_score' baseline.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Financial",
+      "risk_score": 0.92,
+      "reasoning": "Flagged due to high-risk financial anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_012",
+    "text": "HOA fees have increased 10% annually for the last 3 years.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Financial",
+      "risk_score": 0.79,
+      "reasoning": "Flagged due to high-risk financial anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_013",
+    "text": "Debt-to-income ratio exceeds the 43% lending limit for this property price.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Financial",
+      "risk_score": 0.95,
+      "reasoning": "Flagged due to high-risk financial anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_014",
+    "text": "Seller requires a non-refundable $10k deposit before full structural inspection.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Financial",
+      "risk_score": 0.78,
+      "reasoning": "Flagged due to high-risk financial anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_015",
+    "text": "Total debt burden on the property exceeds the current appraised value (underwater).",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Financial",
+      "risk_score": 0.93,
+      "reasoning": "Flagged due to high-risk financial anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_016",
+    "text": "Detected 'below the ground plumbing issues' which require expensive excavation.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Structural",
+      "risk_score": 0.82,
+      "reasoning": "Flagged due to high-risk structural anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_017",
+    "text": "Foundation shows horizontal cracking, suggesting significant structural instability.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Structural",
+      "risk_score": 0.79,
+      "reasoning": "Flagged due to high-risk structural anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_018",
+    "text": "No insulation present in exterior walls; results in 'expensive' heating costs.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Structural",
+      "risk_score": 0.87,
+      "reasoning": "Flagged due to high-risk structural anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_019",
+    "text": "Roof shows active leaking and missing shingles; immediate replacement needed.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Structural",
+      "risk_score": 0.9,
+      "reasoning": "Flagged due to high-risk structural anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_020",
+    "text": "Slab leak detected in the kitchen area; requires extensive demo work.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Structural",
+      "risk_score": 0.87,
+      "reasoning": "Flagged due to high-risk structural anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_021",
+    "text": "Electrical system uses outdated knob-and-tube wiring, a high fire risk.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Structural",
+      "risk_score": 0.82,
+      "reasoning": "Flagged due to high-risk structural anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_022",
+    "text": "Evidence of termite damage in the structural beams of the crawlspace.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Structural",
+      "risk_score": 0.81,
+      "reasoning": "Flagged due to high-risk structural anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_023",
+    "text": "HVAC unit is 25 years old and failed the 'noisy AC' sound threshold test.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Structural",
+      "risk_score": 0.98,
+      "reasoning": "Flagged due to high-risk structural anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_024",
+    "text": "Plumbing fixtures show heavy corrosion and active leaks under sinks.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Structural",
+      "risk_score": 0.8,
+      "reasoning": "Flagged due to high-risk structural anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_025",
+    "text": "Exterior siding is rotting, indicating long-term moisture penetration.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Structural",
+      "risk_score": 0.83,
+      "reasoning": "Flagged due to high-risk structural anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_026",
+    "text": "Window seals are broken, allowing moisture and freeway noise to enter.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Structural",
+      "risk_score": 0.75,
+      "reasoning": "Flagged due to high-risk structural anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_027",
+    "text": "Sewer line is collapsed and needs immediate replacement ($15k+ cost).",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Structural",
+      "risk_score": 0.89,
+      "reasoning": "Flagged due to high-risk structural anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_028",
+    "text": "Drywall shows water stains consistent with a leaking upstairs bathroom.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Structural",
+      "risk_score": 0.91,
+      "reasoning": "Flagged due to high-risk structural anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_029",
+    "text": "Floor is uneven, potentially indicating major foundation settlement.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Structural",
+      "risk_score": 0.82,
+      "reasoning": "Flagged due to high-risk structural anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_030",
+    "text": "Basement/Crawlspace shows standing water and heavy mold growth.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Structural",
+      "risk_score": 0.95,
+      "reasoning": "Flagged due to high-risk structural anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_031",
+    "text": "Property sound scan registers high 80dB levels from the adjacent freeway.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Environmental",
+      "risk_score": 0.8,
+      "reasoning": "Flagged due to high-risk environmental anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_032",
+    "text": "Located within 500 feet of a major data center with constant fan noise.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Environmental",
+      "risk_score": 0.78,
+      "reasoning": "Flagged due to high-risk environmental anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_033",
+    "text": "Active construction of a commercial hub 50 feet from the property line.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Environmental",
+      "risk_score": 0.88,
+      "reasoning": "Flagged due to high-risk environmental anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_034",
+    "text": "Property is located in a high-risk flood zone requiring expensive insurance.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Environmental",
+      "risk_score": 0.88,
+      "reasoning": "Flagged due to high-risk environmental anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_035",
+    "text": "Sound scan detects loud humming from nearby high-voltage power lines.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Environmental",
+      "risk_score": 0.94,
+      "reasoning": "Flagged due to high-risk environmental anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_036",
+    "text": "Property is situated in a high-fire-danger hillside area of Orange County.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Environmental",
+      "risk_score": 0.82,
+      "reasoning": "Flagged due to high-risk environmental anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_037",
+    "text": "Located directly under a major airport flight path with frequent noise.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Environmental",
+      "risk_score": 0.97,
+      "reasoning": "Flagged due to high-risk environmental anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_038",
+    "text": "Nearby industrial facility emits occasional odors and heavy machinery noise.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Environmental",
+      "risk_score": 0.86,
+      "reasoning": "Flagged due to high-risk environmental anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_039",
+    "text": "Dated scans show the property suffers from significant street flooding.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Environmental",
+      "risk_score": 0.86,
+      "reasoning": "Flagged due to high-risk environmental anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_040",
+    "text": "Lack of exterior sound barriers makes the backyard unusable due to noise.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Environmental",
+      "risk_score": 0.91,
+      "reasoning": "Flagged due to high-risk environmental anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_041",
+    "text": "Property is adjacent to a 24-hour shipping and logistics center.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Environmental",
+      "risk_score": 0.9,
+      "reasoning": "Flagged due to high-risk environmental anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_042",
+    "text": "High traffic volume on the street creates constant tire and exhaust noise.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Environmental",
+      "risk_score": 0.92,
+      "reasoning": "Flagged due to high-risk environmental anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_043",
+    "text": "Located in a 'noise canyon' where freeway sounds echo and amplify.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Environmental",
+      "risk_score": 0.86,
+      "reasoning": "Flagged due to high-risk environmental anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_044",
+    "text": "Environmental report shows potential soil contamination from a former gas station.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Environmental",
+      "risk_score": 0.83,
+      "reasoning": "Flagged due to high-risk environmental anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_045",
+    "text": "Proximity to a high-density apartment complex creates constant ambient noise.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Environmental",
+      "risk_score": 0.88,
+      "reasoning": "Flagged due to high-risk environmental anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_046",
+    "text": "HOA fee is $550, pushing the total payment over the $1,200 limit.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "HOA",
+      "risk_score": 0.87,
+      "reasoning": "Flagged due to high-risk hoa anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_047",
+    "text": "HOA currently has a $20,000 special assessment for roof repairs.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "HOA",
+      "risk_score": 0.77,
+      "reasoning": "Flagged due to high-risk hoa anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_048",
+    "text": "Rules strictly prohibit any outdoor storage or vehicle maintenance.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "HOA",
+      "risk_score": 0.82,
+      "reasoning": "Flagged due to high-risk hoa anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_049",
+    "text": "HOA is involved in a major lawsuit regarding structural defects.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "HOA",
+      "risk_score": 0.8,
+      "reasoning": "Flagged due to high-risk hoa anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_050",
+    "text": "Financial records show the HOA reserve fund is under 10% funded.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "HOA",
+      "risk_score": 0.91,
+      "reasoning": "Flagged due to high-risk hoa anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_051",
+    "text": "HOA fees have doubled in the last 24 months due to mismanagement.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "HOA",
+      "risk_score": 0.88,
+      "reasoning": "Flagged due to high-risk hoa anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_052",
+    "text": "Common areas are neglected with peeling paint and broken fences.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "HOA",
+      "risk_score": 0.97,
+      "reasoning": "Flagged due to high-risk hoa anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_053",
+    "text": "Restrictive covenants prevent any cosmetic changes to the exterior.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "HOA",
+      "risk_score": 0.92,
+      "reasoning": "Flagged due to high-risk hoa anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_054",
+    "text": "HOA does not cover any utility costs despite high monthly fees.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "HOA",
+      "risk_score": 0.89,
+      "reasoning": "Flagged due to high-risk hoa anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_055",
+    "text": "Frequent 'administrative fines' are noted in owner reviews.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "HOA",
+      "risk_score": 0.89,
+      "reasoning": "Flagged due to high-risk hoa anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_056",
+    "text": "HOA board has a history of high turnover and lack of transparency.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "HOA",
+      "risk_score": 0.82,
+      "reasoning": "Flagged due to high-risk hoa anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_057",
+    "text": "HOA prohibits the installation of EV chargers or solar panels.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "HOA",
+      "risk_score": 0.94,
+      "reasoning": "Flagged due to high-risk hoa anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_058",
+    "text": "Mandatory club membership fee is hidden from the primary listing info.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "HOA",
+      "risk_score": 0.91,
+      "reasoning": "Flagged due to high-risk hoa anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_059",
+    "text": "Dated scans show multiple HOA-managed structures are condemned.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "HOA",
+      "risk_score": 0.84,
+      "reasoning": "Flagged due to high-risk hoa anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_060",
+    "text": "HOA restricts parking to one vehicle only, with no street overflow.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "HOA",
+      "risk_score": 0.83,
+      "reasoning": "Flagged due to high-risk hoa anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_061",
+    "text": "Listing screening detects a 'fake listing' pattern (price too low for OC).",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Safety/Fraud",
+      "risk_score": 0.79,
+      "reasoning": "Flagged due to high-risk safety/fraud anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_062",
+    "text": "Images appear to be stock photos or from a different property listing.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Safety/Fraud",
+      "risk_score": 0.86,
+      "reasoning": "Flagged due to high-risk safety/fraud anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_063",
+    "text": "Property address is missing or points to a non-existent OC location.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Safety/Fraud",
+      "risk_score": 0.88,
+      "reasoning": "Flagged due to high-risk safety/fraud anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_064",
+    "text": "Dated scan shows the property was a vacant lot 2 weeks ago; listing is a scam.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Safety/Fraud",
+      "risk_score": 0.92,
+      "reasoning": "Flagged due to high-risk safety/fraud anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_065",
+    "text": "Seller requests 'wire transfer' before any property tour or inspection.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Safety/Fraud",
+      "risk_score": 0.76,
+      "reasoning": "Flagged due to high-risk safety/fraud anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_066",
+    "text": "Contract contains 'sketchy' indemnity clauses protecting a non-existent entity.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Safety/Fraud",
+      "risk_score": 0.76,
+      "reasoning": "Flagged due to high-risk safety/fraud anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_067",
+    "text": "Risk score is 1.0 due to mismatched address and property image data.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Safety/Fraud",
+      "risk_score": 0.88,
+      "reasoning": "Flagged due to high-risk safety/fraud anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_068",
+    "text": "Multiple users have flagged this listing as 'unfair' or a bait-and-switch.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Safety/Fraud",
+      "risk_score": 0.79,
+      "reasoning": "Flagged due to high-risk safety/fraud anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_069",
+    "text": "Public records show the property is currently in active foreclosure.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Safety/Fraud",
+      "risk_score": 0.96,
+      "reasoning": "Flagged due to high-risk safety/fraud anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_070",
+    "text": "Listing info claims 4 bedrooms, but dated scans show only 2.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Safety/Fraud",
+      "risk_score": 0.93,
+      "reasoning": "Flagged due to high-risk safety/fraud anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_071",
+    "text": "Hidden liens from unpaid plumbing contractors are found on the title.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Safety/Fraud",
+      "risk_score": 0.93,
+      "reasoning": "Flagged due to high-risk safety/fraud anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_072",
+    "text": "Seller is not the owner of record; potential title fraud detected.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Safety/Fraud",
+      "risk_score": 0.87,
+      "reasoning": "Flagged due to high-risk safety/fraud anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+  {
+    "id": "OC_B_073",
+    "text": "The 'Property Bid' is significantly below market to lure in victims.",
+    "metadata": {
+      "classification": "bad",
+      "domain": "Safety/Fraud",
+      "risk_score": 0.91,
+      "reasoning": "Flagged due to high-risk safety/fraud anomalies or budget mismatches.",
+      "next_steps": "Request a specialized inspection or reconsider the financial terms."
+    }
+  },
+   {
+        "id": "TITLE_G_001",
+        "text": "Affidavit of Uninsured Deed signed by grantor in front of a licensed Title Officer.",
+        "metadata": {
+            "classification": "good",
+            "domain": "Uninsured Affidavit",
+            "risk_score": 0.05,
+            "reasoning": "Standard Uninsured Affidavit compliance verified via in-person signing with a title professional.",
+            "next_steps": "Verify with title officer and proceed to recording."
+        }
+    },
+    {
+        "id": "TITLE_G_002",
+        "text": "Notarized statement confirming the transfer was a gift between parent and child with no monetary exchange.",
+        "metadata": {
+            "classification": "good",
+            "domain": "Uninsured Affidavit",
+            "risk_score": 0.08,
+            "reasoning": "Valid 'Love and Affection' transfer between immediate family members.",
+            "next_steps": "Confirm relationship and proceed."
+        }
+    },
+    {
+        "id": "TITLE_G_003",
+        "text": "Affidavit confirms the grantor was not under duress or undue influence during the 2025 transfer.",
+        "metadata": {
+            "classification": "good",
+            "domain": "Uninsured Affidavit",
+            "risk_score": 0.06,
+            "reasoning": "Standard declaration of voluntary act mitigates future claims of coercion.",
+            "next_steps": "Archive for chain of title history."
+        }
+    },
+    {
+        "id": "TITLE_G_004",
+        "text": "Grantor provided a valid, unexpired California Driver's License at the time of affidavit signing.",
+        "metadata": {
+            "classification": "good",
+            "domain": "Uninsured Affidavit",
+            "risk_score": 0.04,
+            "reasoning": "Proper identification verified, reducing identity fraud risk.",
+            "next_steps": "Proceed with closing."
+        }
+    },
+    {
+        "id": "TITLE_G_005",
+        "text": "Affidavit includes a clear statement that no unrecorded liens or encumbrances were created during the uninsured period.",
+        "metadata": {
+            "classification": "good",
+            "domain": "Uninsured Affidavit",
+            "risk_score": 0.07,
+            "reasoning": "Protects against hidden financial liabilities not found in public records.",
+            "next_steps": "Finalize title commitment."
+        }
+    },
+    {
+        "id": "TITLE_G_006",
+        "text": "Title company verified the grantor's signature against previous recorded documents in the chain of title.",
+        "metadata": {
+            "classification": "good",
+            "domain": "Uninsured Affidavit",
+            "risk_score": 0.03,
+            "reasoning": "Signature consistency check confirms document authenticity.",
+            "next_steps": "Approve for title insurance."
+        }
+    },
+    {
+        "id": "TITLE_G_007",
+        "text": "Affidavit confirms that the deed was delivered and accepted by the grantee on the date of execution.",
+        "metadata": {
+            "classification": "good",
+            "domain": "Uninsured Affidavit",
+            "risk_score": 0.05,
+            "reasoning": "Establishes legal delivery, essential for a valid property transfer.",
+            "next_steps": "Record the affidavit."
+        }
+    },
+    {
+        "id": "TITLE_G_008",
+        "text": "Uninsured transfer was part of a court-ordered distribution in a probate case, with accompanying documentation.",
+        "metadata": {
+            "classification": "good",
+            "domain": "Uninsured Affidavit",
+            "risk_score": 0.09,
+            "reasoning": "Judicial oversight provides strong legal backing for the transfer.",
+            "next_steps": "Verify court order and proceed."
+        }
+    },
+    {
+        "id": "TITLE_B_001",
+        "text": "Affidavit of Uninsured Deed is missing the mandatory notary jurat or acknowledgment.",
+        "metadata": {
+            "classification": "bad",
+            "domain": "Uninsured Affidavit",
+            "risk_score": 0.95,
+            "reasoning": "Missing notary elements make the document legally invalid and unrecordable.",
+            "next_steps": "Reject document; require re-notarization."
+        }
+    },
+    {
+        "id": "TITLE_B_002",
+        "text": "Grantor is deceased, and the affidavit was signed by a party claiming Power of Attorney after death.",
+        "metadata": {
+            "classification": "bad",
+            "domain": "Uninsured Affidavit",
+            "risk_score": 0.99,
+            "reasoning": "Power of Attorney expires upon death; this is an invalid and potentially fraudulent signature.",
+            "next_steps": "Immediate flag for fraud; require probate letters of administration."
+        }
+    },
+    {
+        "id": "TITLE_B_003",
+        "text": "Affidavits shows signs of alteration or 'white-out' on the date of the original transfer.",
+        "metadata": {
+            "classification": "bad",
+            "domain": "Uninsured Affidavit",
+            "risk_score": 0.92,
+            "reasoning": "Physical alterations suggest tampering with the effective date of transfer.",
+            "next_steps": "Request original, unaltered documents."
+        }
+    },
+    {
+        "id": "TITLE_B_004",
+        "text": "Grantor claims they do not remember signing the original deed that was recorded without insurance.",
+        "metadata": {
+            "classification": "bad",
+            "domain": "Uninsured Affidavit",
+            "risk_score": 0.97,
+            "reasoning": "Direct challenge to the validity of the deed by the purported grantor.",
+            "next_steps": "Halt transaction; refer to legal counsel/title officer."
+        }
+    },
+    {
+        "id": "TITLE_B_005",
+        "text": "The notary who signed the affidavit has a revoked commission according to the Secretary of State records.",
+        "metadata": {
+            "classification": "bad",
+            "domain": "Uninsured Affidavit",
+            "risk_score": 0.94,
+            "reasoning": "Invalid notary commission renders the acknowledgment void.",
+            "next_steps": "Require new affidavit signed before a valid notary."
+        }
+    },
+    {
+        "id": "TITLE_B_006",
+        "text": "Affidavit reveals the transfer was made to avoid a pending judgment or creditor claim (fraudulent conveyance).",
+        "metadata": {
+            "classification": "bad",
+            "domain": "Uninsured Affidavit",
+            "risk_score": 0.98,
+            "reasoning": "Potential fraudulent conveyance to avoid legal liabilities.",
+            "next_steps": "Deny title insurance coverage for this risk."
+        }
+    },
+    {
+        "id": "TITLE_B_007",
+        "text": "Multiple uninsured deeds recorded in succession without any supporting affidavits from the original grantors.",
+        "metadata": {
+            "classification": "bad",
+            "domain": "Uninsured Affidavit",
+            "risk_score": 0.96,
+            "reasoning": "Pattern of uninsured transfers is a major indicator of title fraud or laundering.",
+            "next_steps": "Require affidavits for EVERY uninsured transfer in the chain."
+        }
+    },
+    {
+        "id": "TITLE_B_008",
+        "text": "Affidavit identifies a 'grantor' who never actually held legal title to the property.",
+        "metadata": {
+            "classification": "bad",
+            "domain": "Uninsured Affidavit",
+            "risk_score": 0.95,
+            "reasoning": "Stranger to title cannot grant interest; cloud on title created.",
+            "next_steps": "Perform full chain of title search to find true owner."
+        }
+    },
+    {
+        "id": "TITLE_B_009",
+        "text": "Signature on the Uninsured Deed Affidavit does not match the signature on the recorded Grant Deed.",
+        "metadata": {
+            "classification": "bad",
+            "domain": "Uninsured Affidavit",
+            "risk_score": 0.97,
+            "reasoning": "Signature mismatch suggests the affidavit was not signed by the original grantor.",
+            "next_steps": "Require in-person verification with the grantor."
+        }
+    },
+    {
+        "id": "TITLE_G_009",
+        "text": "Grant Deed contains the phrase 'grants to,' implying standard statutory warranties of title.",
+        "metadata": {
+            "classification": "good",
+            "domain": "Grant Deed",
+            "risk_score": 0.02,
+            "reasoning": "Proper 'grant' language includes implied warranties that title hasn't been previously conveyed.",
+            "next_steps": "Proceed with closing."
+        }
+    },
+    {
+        "id": "TITLE_G_010",
+        "text": "Document includes a verified APN that matches the legal description and the current county tax map.",
+        "metadata": {
+            "classification": "good",
+            "domain": "Grant Deed",
+            "risk_score": 0.03,
+            "reasoning": "Assessor's Parcel Number consistency ensures the correct property is being transferred.",
+            "next_steps": "Finalize recording."
+        }
+    },
+    {
+        "id": "TITLE_G_011",
+        "text": "Grant Deed is accompanied by a Preliminary Change of Ownership Report (PCOR) filed at the time of recording.",
+        "metadata": {
+            "classification": "good",
+            "domain": "Grant Deed",
+            "risk_score": 0.05,
+            "reasoning": "Necessary tax and ownership reporting document is present.",
+            "next_steps": "Record deed and PCOR."
+        }
+    },
+    {
+        "id": "TITLE_G_012",
+        "text": "Legal description uses a modern 'Lot and Block' format consistent with the recorded subdivision map.",
+        "metadata": {
+            "classification": "good",
+            "domain": "Grant Deed",
+            "risk_score": 0.04,
+            "reasoning": "Clear, modern legal description minimizes boundary disputes.",
+            "next_steps": "Confirm against plat map."
+        }
+    },
+    {
+        "id": "TITLE_G_013",
+        "text": "Grantor's name matches the 'Vested Owner' exactly as shown on the most recent Title Commitment.",
+        "metadata": {
+            "classification": "good",
+            "domain": "Grant Deed",
+            "risk_score": 0.01,
+            "reasoning": "Perfect name match ensures continuity in the chain of title.",
+            "next_steps": "Proceed to next phase."
+        }
+    },
+    {
+        "id": "TITLE_G_014",
+        "text": "Document includes the required 'Documentary Transfer Tax' declaration and payment amount.",
+        "metadata": {
+            "classification": "good",
+            "domain": "Grant Deed",
+            "risk_score": 0.06,
+            "reasoning": "Ensures all local government taxes for property transfer are handled.",
+            "next_steps": "Submit to county recorder."
+        }
+    },
+    {
+        "id": "TITLE_G_015",
+        "text": "Grant Deed was recorded within 24 hours of execution, ensuring a tight chain of title.",
+        "metadata": {
+            "classification": "good",
+            "domain": "Grant Deed",
+            "risk_score": 0.02,
+            "reasoning": "Prompt recording prevents 'intervening interest' risks.",
+            "next_steps": "Log recording date."
+        }
+    },
+    {
+        "id": "TITLE_G_016",
+        "text": "Grantee's vesting is clearly stated as 'a married man as his sole and separate property' with a supporting interspousal deed.",
+        "metadata": {
+            "classification": "good",
+            "domain": "Grant Deed",
+            "risk_score": 0.05,
+            "reasoning": "Clear vesting with supporting documentation prevents future community property claims.",
+            "next_steps": "Store supporting deed in file."
+        }
+    },
+    {
+        "id": "TITLE_B_010",
+        "text": "Grant Deed uses an 'Exhibit A' legal description that belongs to a different property address.",
+        "metadata": {
+            "classification": "bad",
+            "domain": "Grant Deed",
+            "risk_score": 0.91,
+            "reasoning": "Wrong legal description makes the deed void for the intended property.",
+            "next_steps": "Reject; obtain corrective deed with correct Exhibit A."
+        }
+    },
+    {
+        "id": "TITLE_B_011",
+        "text": "Grantor is a corporation, but the deed is signed by an individual without a corporate title or resolution.",
+        "metadata": {
+            "classification": "bad",
+            "domain": "Grant Deed",
+            "risk_score": 0.88,
+            "reasoning": "Lack of corporate authority makes the transfer potentially unauthorized.",
+            "next_steps": "Request Corporate Resolution and Certificate of Incumbency."
+        }
+    },
+    {
+        "id": "TITLE_B_012",
+        "text": "The deed attempts to grant 'all interest' but fails to name the specific individuals receiving the interest.",
+        "metadata": {
+            "classification": "bad",
+            "domain": "Grant Deed",
+            "risk_score": 0.85,
+            "reasoning": "Blanket transfers without a named grantee are legally ineffective in most jurisdictions.",
+            "next_steps": "Obtain new deed naming a valid legal grantee."
+        }
+    },
+    {
+        "id": "TITLE_B_013",
+        "text": "Grant Deed was recorded years after the date of execution, creating a 'stale deed' risk.",
+        "metadata": {
+            "classification": "bad",
+            "domain": "Grant Deed",
+            "risk_score": 0.82,
+            "reasoning": "Large gap between signing and recording suggests potential fraud or intervening ownership changes.",
+            "next_steps": "Perform detailed gap search for any transfers during the delay period."
+        }
+    },
+    {
+        "id": "TITLE_B_014",
+        "text": "Document lacks the mandatory 'When Recorded Mail To' section, suggesting a non-professional recording.",
+        "metadata": {
+            "classification": "bad",
+            "domain": "Grant Deed",
+            "risk_score": 0.75,
+            "reasoning": "Non-standard form increases likelihood of recording errors or fraud.",
+            "next_steps": "Contact preparer to verify source and professional standing."
+        }
+    },
+    {
+        "id": "TITLE_B_015",
+        "text": "Legal description is hand-written and illegible, creating a potential boundary dispute.",
+        "metadata": {
+            "classification": "bad",
+            "domain": "Grant Deed",
+            "risk_score": 0.8,
+            "reasoning": "Unclear property boundaries are a major source of litigation.",
+            "next_steps": "Require typed legal description verified by a surveyor."
+        }
+    },
+    {
+        "id": "TITLE_B_016",
+        "text": "Grantor signed the deed using a 'Nickname' rather than their full legal name of record.",
+        "metadata": {
+            "classification": "bad",
+            "domain": "Grant Deed",
+            "risk_score": 0.86,
+            "reasoning": "Signature mismatch against record title creates a break in the chain.",
+            "next_steps": "Require 'Also Known As' (AKA) affidavit or corrective deed."
+        }
+    },
+    {
+        "id": "TITLE_B_017",
+        "text": "The deed grants property to a minor child who does not have the legal capacity to hold or convey title.",
+        "metadata": {
+            "classification": "bad",
+            "domain": "Grant Deed",
+            "risk_score": 0.93,
+            "reasoning": "Minors lack legal capacity; title cannot be properly conveyed by them in the future without court intervention.",
+            "next_steps": "Recommend transfer to a Trust or UTMA account instead."
+        }
+    },
+    {
+        "id": "TITLE_B_018",
+        "text": "Grant Deed is missing the required notary seal or the seal is too faint to be legible by the county recorder.",
+        "metadata": {
+            "classification": "bad",
+            "domain": "Grant Deed",
+            "risk_score": 0.9,
+            "reasoning": "Deed is unrecordable without a clear, valid notary seal.",
+            "next_steps": "Send back to notary for clear re-stamping."
+        }
+    },
+    {
+        "id": "TITLE_G_017",
+        "text": "Quitclaim Deed used solely to remove a cloud on title created by a misspelled middle initial.",
+        "metadata": {
+            "classification": "good",
+            "domain": "Quitclaim Deed",
+            "risk_score": 0.1,
+            "reasoning": "Standard corrective use of a quitclaim to fix minor typographical errors.",
+            "next_steps": "Record and update title index."
+        }
+    },
+    {
+        "id": "TITLE_G_018",
+        "text": "Ex-spouse signed a Quitclaim Deed to relinquish interest pursuant to a final divorce decree.",
+        "metadata": {
+            "classification": "good",
+            "domain": "Quitclaim Deed",
+            "risk_score": 0.12,
+            "reasoning": "Proper use of quitclaim to resolve marital interest according to court order.",
+            "next_steps": "Attach divorce decree to file; proceed."
+        }
+    },
+    {
+        "id": "TITLE_G_019",
+        "text": "Quitclaim Deed clearly states it is being recorded to 'correct the vesting' of a previously recorded Grant Deed.",
+        "metadata": {
+            "classification": "good",
+            "domain": "Quitclaim Deed",
+            "risk_score": 0.08,
+            "reasoning": "Appropriate for clarifying ownership structure without changing parties.",
+            "next_steps": "Cross-reference with original Grant Deed."
+        }
+    },
+    {
+        "id": "TITLE_G_020",
+        "text": "Document is labeled as an 'Interspousal Transfer Deed,' a specific type of quitclaim for family law purposes.",
+        "metadata": {
+            "classification": "good",
+            "domain": "Quitclaim Deed",
+            "risk_score": 0.11,
+            "reasoning": "Standard document for transferring interest between spouses in California.",
+            "next_steps": "Apply transfer tax exemption."
+        }
+    },
+    {
+        "id": "TITLE_G_021",
+        "text": "Heir to an estate signs a Quitclaim Deed to consolidate title into a single managing beneficiary.",
+        "metadata": {
+            "classification": "good",
+            "domain": "Quitclaim Deed",
+            "risk_score": 0.14,
+            "reasoning": "Voluntary consolidation of interest to simplify property management.",
+            "next_steps": "Verify heirship documents."
+        }
+    },
+    {
+        "id": "TITLE_G_022",
+        "text": "Quitclaim includes a statement that the grantor is receiving no consideration for the transfer.",
+        "metadata": {
+            "classification": "good",
+            "domain": "Quitclaim Deed",
+            "risk_score": 0.09,
+            "reasoning": "Clarifies that it's a gift or correction, which helps in tax calculation.",
+            "next_steps": "Proceed with recording."
+        }
+    },
+    {
+        "id": "TITLE_G_023",
+        "text": "A neighboring property owner signs a Quitclaim to resolve a minor 2-inch fence line encroachment.",
+        "metadata": {
+            "classification": "good",
+            "domain": "Quitclaim Deed",
+            "risk_score": 0.13,
+            "reasoning": "Efficient tool for resolving minor boundary or easement disputes.",
+            "next_steps": "Update survey or plat notes."
+        }
+    },
+    {
+        "id": "TITLE_G_024",
+        "text": "The Quitclaim is supported by an 'Affidavit of Identity' confirming the grantor is the same person as the previous owner.",
+        "metadata": {
+            "classification": "good",
+            "domain": "Quitclaim Deed",
+            "risk_score": 0.07,
+            "reasoning": "Provides necessary linkage to previous names in the chain of title.",
+            "next_steps": "Keep affidavit with deed."
+        }
+    },
+    {
+        "id": "TITLE_B_019",
+        "text": "Quitclaim Deed used to transfer property to a 'debt relief' company without a full title search.",
+        "metadata": {
+            "classification": "bad",
+            "domain": "Quitclaim Deed",
+            "risk_score": 0.96,
+            "reasoning": "Often associated with predatory equity-skimming scams.",
+            "next_steps": "Flag for potential fraud; verify legitimacy of the company."
+        }
+    },
+    {
+        "id": "TITLE_B_020",
+        "text": "Document attempts to 'Quitclaim' property that is currently in active judicial foreclosure.",
+        "metadata": {
+            "classification": "bad",
+            "domain": "Quitclaim Deed",
+            "risk_score": 0.98,
+            "reasoning": "Transferring property in foreclosure is a common 'distressed sale' red flag.",
+            "next_steps": "Contact foreclosure trustee/bank to verify sale status."
+        }
+    },
+    {
+        "id": "TITLE_B_021",
+        "text": "The grantor on the Quitclaim is a 'Stranger to Title' who never appeared in any previous recordings.",
+        "metadata": {
+            "classification": "bad",
+            "domain": "Quitclaim Deed",
+            "risk_score": 0.99,
+            "reasoning": "Wild deed risk; the grantor has no documented interest to convey.",
+            "next_steps": "Ignore deed; perform exhaustive title search to find source of claim."
+        }
+    },
+    {
+        "id": "TITLE_B_022",
+        "text": "Quitclaim was recorded specifically to 'break the chain' and hide the property from a bankruptcy trustee.",
+        "metadata": {
+            "classification": "bad",
+            "domain": "Quitclaim Deed",
+            "risk_score": 0.97,
+            "reasoning": "Potential bankruptcy fraud or illegal asset shielding.",
+            "next_steps": "Check PACER for bankruptcy filings for grantor/grantee."
+        }
+    },
+    {
+        "id": "TITLE_B_023",
+        "text": "Grantor signed the Quitclaim but remained in possession of the property and continued paying the mortgage.",
+        "metadata": {
+            "classification": "bad",
+            "domain": "Quitclaim Deed",
+            "risk_score": 0.89,
+            "reasoning": "Indicates a 'sham transfer' where ownership hasn't actually changed.",
+            "next_steps": "Query parties on true intent of the transfer."
+        }
+    },
+    {
+        "id": "TITLE_B_024",
+        "text": "Document lacks the 'Words of Conveyance' required by the state to actually transfer interest.",
+        "metadata": {
+            "classification": "bad",
+            "domain": "Quitclaim Deed",
+            "risk_score": 0.95,
+            "reasoning": "Technically deficient deed does not legally move title.",
+            "next_steps": "Require new deed with proper statutory language."
+        }
+    },
+    {
+        "id": "TITLE_B_025",
+        "text": "Quitclaim Deed was notarized by the Grantee themselves, creating a massive conflict of interest.",
+        "metadata": {
+            "classification": "bad",
+            "domain": "Quitclaim Deed",
+            "risk_score": 1.0,
+            "reasoning": "Self-notarization is illegal and void in almost all states; major fraud indicator.",
+            "next_steps": "Treat deed as void; report for notary misconduct."
+        }
+    },
+    {
+        "id": "TITLE_B_026",
+        "text": "The deed was recorded with a 'zero dollar' consideration despite a known high-value mortgage existing on the property.",
+        "metadata": {
+            "classification": "bad",
+            "domain": "Quitclaim Deed",
+            "risk_score": 0.92,
+            "reasoning": "Risk of 'Due on Sale' clause trigger or fraudulent transfer to avoid mortgage debt.",
+            "next_steps": "Require lender's consent for the transfer."
+        }
+    }
+]
