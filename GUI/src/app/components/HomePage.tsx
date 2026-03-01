@@ -57,7 +57,7 @@ export function HomePage({ onNavigateToFaster, onNavigateToAnalyzer, onNavigateT
             className="flex items-center gap-3 hover:opacity-80 transition-opacity cursor-pointer text-left"
           >
             <img src={eagleLogo} alt="Logo" className="h-12 w-auto" />
-            <span className="text-2xl font-bold text-[#004B87] tracking-tight">FASTER</span>
+            <span className="text-2xl font-bold text-[#004B87] tracking-tight">FASTer</span>
           </button>
           
           <div className="hidden md:flex items-center gap-8">

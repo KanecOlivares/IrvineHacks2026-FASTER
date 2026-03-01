@@ -23,7 +23,7 @@ const teamMembers: TeamMember[] = [
   {
     name: 'Mia Desiree Aburto',
     role: 'Software Engineer',
-    description: "Hi! I'm a third year UCI student, write my interstests",
+    description: "Hi! I'm a third year UCI student.",
     image: miaImg,
     linkedin: 'https://linkedin.com/in/mia-desiree-aburto', // ADD LINK HERE
     github: 'https://github.com/maburto19',
