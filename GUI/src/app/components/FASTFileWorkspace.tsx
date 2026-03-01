@@ -40,10 +40,13 @@ import {
   Search
 } from 'lucide-react';
 
+const ANALYZER_API = 'http://localhost:8000';
+const SUPPORT_API = 'http://localhost:8010';
+
 interface FASTFileWorkspaceProps {
   onBackToHome?: () => void;
   onNavigateHomeSection?: (sectionId: string) => void;
-  onNavigateToAnalyzer?: () => void;
+  onNavigateToAnalyzer?: (file?: File, result?: any, address?: string) => void;
 }
 
 type DocId = 'uploaded_poa' | 'database_deed' | null;
@@ -53,6 +56,20 @@ interface ValidationData {
   status: 'PASS' | 'FAIL' | 'WARNING';
   message: string;
   error_type?: string;
+}
+
+interface AnalysisResult {
+  is_fake_listing: boolean;
+  safety_warning: string | null;
+  score: number;
+  score_breakdown: {
+    title: number;
+    structural: number;
+    financial: number;
+    environmental: number;
+  };
+  summary: string;
+  flagged_comments: any[];
 }
 
 interface Transaction {
@@ -77,6 +94,46 @@ interface Transaction {
   }[];
   address?: string;
   date?: string;
+  analysisResult?: AnalysisResult;
+  isAnalyzing?: boolean;
+  originalFile?: File;
+}
+
+function ScoreGauge({ score }: { score: number }) {
+  const r = 32;
+  const circ = 2 * Math.PI * r;
+  const offset = circ * (1 - score);
+  
+  const scoreColor = (s: number) => {
+    if (s >= 0.75) return '#22c55e';
+    if (s >= 0.50) return '#f59e0b';
+    return '#ef4444';
+  };
+  
+  const color = scoreColor(score);
+  const pct = Math.round(score * 100);
+
+  return (
+    <div className="flex flex-col items-center">
+      <div className="relative w-24 h-24">
+        <svg viewBox="0 0 80 80" className="w-full h-full -rotate-90">
+          <circle cx="40" cy="40" r={r} fill="none" stroke="#e5e7eb" strokeWidth="8" />
+          <circle
+            cx="40" cy="40" r={r} fill="none"
+            stroke={color} strokeWidth="8"
+            strokeLinecap="round"
+            strokeDasharray={`${circ} ${circ}`}
+            strokeDashoffset={offset}
+            style={{ transition: 'stroke-dashoffset 1s ease' }}
+          />
+        </svg>
+        <div className="absolute inset-0 flex flex-col items-center justify-center">
+          <span className="text-xl font-black" style={{ color }}>{pct}</span>
+          <span className="text-[8px] font-bold text-gray-400 uppercase tracking-widest">/ 100</span>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavigateToAnalyzer }: FASTFileWorkspaceProps) {
@@ -87,6 +144,8 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavig
   const [chatMessages, setChatMessages] = useState<{text: string, sender: 'user' | 'bot'}[]>([
     { text: "Hi! I'm FAST Co-Pilot. How can I help you today?", sender: 'bot' }
   ]);
+  const [chatSessionId, setChatSessionId] = useState<string | null>(null);
+  const [chatLoading, setChatLoading] = useState(false);
 
   const [view, setView] = useState<WorkspaceView>('workspace');
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -103,8 +162,111 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavig
     }
   }, [currentTxId]);
 
+  useEffect(() => {
+    if (chatOpen && !chatSessionId) {
+      const createSession = async () => {
+        try {
+          const res = await fetch(`${SUPPORT_API}/sessions`, { method: 'POST' });
+          if (res.ok) {
+            const data = await res.json();
+            setChatSessionId(data.session_id);
+          }
+        } catch (err) {
+          console.error("Failed to create chat session:", err);
+        }
+      };
+      createSession();
+    }
+  }, [chatOpen, chatSessionId]);
+
+  const handleSendChatMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!chatMessage.trim() || chatLoading) return;
+
+    const userText = chatMessage.trim();
+    setChatMessage('');
+    setChatMessages(prev => [...prev, { text: userText, sender: 'user' }]);
+    
+    if (!chatSessionId) {
+      setChatMessages(prev => [...prev, { text: "Chat session not initialized. Please try again in a moment.", sender: 'bot' }]);
+      return;
+    }
+
+    setChatLoading(true);
+    try {
+      const res = await fetch(`${SUPPORT_API}/sessions/${chatSessionId}/message`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: userText })
+      });
+      
+      if (res.ok) {
+        const data = await res.json();
+        setChatMessages(prev => [...prev, { text: data.message, sender: 'bot' }]);
+      } else {
+        throw new Error("Chat request failed");
+      }
+    } catch (err) {
+      console.error("Chat error:", err);
+      setChatMessages(prev => [...prev, { text: "Sorry, I'm having trouble connecting to the support agent right now.", sender: 'bot' }]);
+    } finally {
+      setChatLoading(false);
+    }
+  };
+
   const createTransactionId = () => {
     return 'TRX-' + Math.random().toString(36).substring(2, 11).toUpperCase();
+  };
+
+  const triggerPropertyAnalysis = async (txId: string, file: File, address: string) => {
+    try {
+      setTransactions(prev => prev.map(t => t.id === txId ? { ...t, isAnalyzing: true } : t));
+
+      const ctx = {
+        address: address,
+        monthly_budget: 4500,
+        credit_score: 740,
+        savings: 120000,
+      };
+
+      const form = new FormData();
+      form.append('document', file);
+      form.append('user_context', JSON.stringify(ctx));
+
+      const res = await fetch(`${ANALYZER_API}/analyze`, { method: 'POST', body: form });
+      if (!res.ok) throw new Error('Analysis request failed');
+      
+      const { job_id } = await res.json();
+
+      const poll = setInterval(async () => {
+        try {
+          const statusRes = await fetch(`${ANALYZER_API}/status/${job_id}`);
+          const statusData = await statusRes.json();
+
+          if (statusData.status === 'complete') {
+            clearInterval(poll);
+            setTransactions(prev => prev.map(t => 
+              t.id === txId ? { 
+                ...t, 
+                isAnalyzing: false, 
+                analysisResult: statusData as AnalysisResult
+              } : t
+            ));
+          } else if (statusData.status === 'error') {
+            clearInterval(poll);
+            setTransactions(prev => prev.map(t => t.id === txId ? { ...t, isAnalyzing: false } : t));
+          }
+        } catch (err) {
+          console.error("Polling error:", err);
+          clearInterval(poll);
+          setTransactions(prev => prev.map(t => t.id === txId ? { ...t, isAnalyzing: false } : t));
+        }
+      }, 3000);
+
+    } catch (error) {
+      console.error("Analysis trigger failed:", error);
+      setTransactions(prev => prev.map(t => t.id === txId ? { ...t, isAnalyzing: false } : t));
+    }
   };
 
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -112,6 +274,7 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavig
     if (!files || files.length === 0) return;
 
     const newTransactions: Transaction[] = [];
+    const filesToAnalyze: {txId: string, file: File}[] = [];
     let lastTxId = '';
 
     for (let i = 0; i < files.length; i++) {
@@ -140,9 +303,11 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavig
         isProcessing: false,
         isEditingManually: false,
         manualCorrections: {},
-        auditHistory: []
+        auditHistory: [],
+        originalFile: file
       };
       newTransactions.push(newTx);
+      filesToAnalyze.push({ txId, file });
     }
 
     if (newTransactions.length === 0) {
@@ -155,8 +320,9 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavig
     setCurrentTxId(lastTxId);
     event.target.value = '';
 
-    // Trigger validation for each new transaction
-    for (const tx of newTransactions) {
+    // Trigger validation and analysis for each new transaction
+    for (const item of filesToAnalyze) {
+      const tx = newTransactions.find(t => t.id === item.txId)!;
       try {
         const response = await fetch(`/sample_data/POA_agent_cached_responses/${tx.scenario}.json?t=${Date.now()}`);
         if (response.ok) {
@@ -174,14 +340,19 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavig
             results[tx.deedFileName] = { status: 'PASS', message: 'Deed extracted successfully.' };
           }
 
+          const propertyAddress = rawData.deed_data?.property_address || '123 Main St, Irvine, CA';
+
           setTransactions(prev => prev.map(t => 
             t.id === tx.id ? { 
               ...t, 
               validationResults: results,
-              address: rawData.deed_data?.property_address,
+              address: propertyAddress,
               date: rawData.deed_data?.deed_date
             } : t
           ));
+
+          // Real API call to Backend Analyzer
+          triggerPropertyAnalysis(tx.id, item.file, propertyAddress);
         }
       } catch (err) {
         console.warn("Could not load validation JSON:", err);
@@ -407,7 +578,7 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavig
               <Zap size={16} fill="currentColor" /> Faster
               <div className="absolute -bottom-1 left-0 right-0 h-0.5 bg-[#0066CC]"></div>
             </button>
-            <button onClick={onNavigateToAnalyzer} className="text-gray-600 font-semibold text-sm flex items-center gap-2 hover:text-[#004B87] transition-colors">
+            <button onClick={() => onNavigateToAnalyzer?.()} className="text-gray-600 font-semibold text-sm flex items-center gap-2 hover:text-[#004B87] transition-colors">
               <Search size={16} /> Analyzer
             </button>
             <button onClick={() => onNavigateHomeSection?.('mission')} className="text-gray-600 font-semibold text-sm hover:text-[#004B87] transition-colors">Mission</button>
@@ -435,7 +606,12 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavig
               <span className="text-[10px] text-gray-400 uppercase tracking-widest text-gray-900">Context:</span>
               <div className="relative group">
                 <select value={currentTxId || ''} onChange={(e) => setCurrentTxId(e.target.value)} className="bg-white border border-gray-200 rounded px-3 py-1 pr-8 text-xs font-bold appearance-none cursor-pointer hover:border-[#004B87] transition-colors outline-none text-[#004B87]">
-                  {transactions.map(t => (<option key={t.id} value={t.id}>{t.id} ({t.scenario.toUpperCase()})</option>))}
+                  {transactions.map(t => {
+                    const hasFail = Object.values(t.validationResults).some(r => r.status === 'FAIL');
+                    const hasWarning = Object.values(t.validationResults).some(r => r.status === 'WARNING');
+                    const statusDot = hasFail ? '● ' : hasWarning ? '◑ ' : '○ ';
+                    return (<option key={t.id} value={t.id}>{statusDot}{t.id} ({t.scenario.toUpperCase()})</option>);
+                  })}
                 </select>
                 <ChevronDown size={12} className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none opacity-50" />
               </div>
@@ -465,16 +641,16 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavig
             </motion.div>
           </div>
 
-          {currentTx && (
-            <div className="space-y-8">
-              <div>
-                <button onClick={() => setSourceDocsExpanded(!sourceDocsExpanded)} className="flex items-center justify-between w-full text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-4 hover:text-[#004B87]">
-                  <span>Source Documents</span>
-                  <ChevronDown size={14} className={`transition-transform ${sourceDocsExpanded ? '' : '-rotate-90'}`} />
-                </button>
-                <AnimatePresence>
-                  {sourceDocsExpanded && (
-                    <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} className="space-y-2 overflow-hidden text-gray-900">
+          <div className="space-y-8">
+            <div>
+              <button onClick={() => setSourceDocsExpanded(!sourceDocsExpanded)} className="flex items-center justify-between w-full text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-4 hover:text-[#004B87]">
+                <span>Source Documents</span>
+                <ChevronDown size={14} className={`transition-transform ${sourceDocsExpanded ? '' : '-rotate-90'}`} />
+              </button>
+              <AnimatePresence>
+                {sourceDocsExpanded && (
+                  <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} className="space-y-2 overflow-hidden text-gray-900">
+                    {currentTx ? (
                       <div onClick={() => setActiveDoc('uploaded_poa')} className={`group flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition-all ${currentTx.activeDoc === 'uploaded_poa' ? 'bg-blue-50 text-blue-700 font-bold shadow-sm' : 'hover:bg-gray-50 text-gray-600 font-medium'}`}>
                         <div className="flex items-center gap-2 text-sm overflow-hidden">
                           <FileText size={14} className={currentTx.activeDoc === 'uploaded_poa' ? 'text-blue-600' : 'text-gray-400'} />
@@ -486,19 +662,25 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavig
                           </div>
                         )}
                       </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
+                    ) : (
+                      <div className="px-2.5 py-4 border border-dashed border-gray-100 rounded-xl text-center">
+                        <p className="text-[10px] font-bold text-gray-300 uppercase tracking-widest italic">No Source Docs</p>
+                      </div>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
 
-              <div>
-                <button onClick={() => setClosingDocsExpanded(!closingDocsExpanded)} className="flex items-center justify-between w-full text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-4 hover:text-[#004B87]">
-                  <span>Closing Package</span>
-                  <ChevronDown size={14} className={`transition-transform ${closingDocsExpanded ? '' : '-rotate-90'}`} />
-                </button>
-                <AnimatePresence>
-                  {closingDocsExpanded && (
-                    <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} className="space-y-2 overflow-hidden">
+            <div>
+              <button onClick={() => setClosingDocsExpanded(!closingDocsExpanded)} className="flex items-center justify-between w-full text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-4 hover:text-[#004B87]">
+                <span>Closing Package</span>
+                <ChevronDown size={14} className={`transition-transform ${closingDocsExpanded ? '' : '-rotate-90'}`} />
+              </button>
+              <AnimatePresence>
+                {closingDocsExpanded && (
+                  <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} className="space-y-2 overflow-hidden">
+                    {currentTx ? (
                       <div onClick={() => setActiveDoc('database_deed')} className={`group flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition-all ${currentTx.activeDoc === 'database_deed' ? 'bg-blue-50 text-blue-700 font-bold shadow-sm' : 'hover:bg-gray-50 text-gray-600 font-medium'}`}>
                         <div className="flex items-center gap-2 text-sm overflow-hidden">
                           <Database size={14} className={currentTx.activeDoc === 'database_deed' ? 'text-blue-600' : 'text-gray-400'} />
@@ -510,12 +692,16 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavig
                           </div>
                         )}
                       </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
+                    ) : (
+                      <div className="px-2.5 py-4 border border-dashed border-gray-100 rounded-xl text-center">
+                        <p className="text-[10px] font-bold text-gray-300 uppercase tracking-widest italic">No Closing Docs</p>
+                      </div>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
-          )}
+          </div>
         </div>
 
         <div className="bg-gray-100 p-8 overflow-y-auto flex flex-col">
@@ -586,6 +772,24 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavig
               </motion.div>
             ) : currentResult ? (
               <div className="space-y-6">
+                {currentTx?.isAnalyzing ? (
+                  <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm flex flex-col items-center animate-pulse">
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-4">Risk Assessment in Progress...</p>
+                    <div className="w-24 h-24 rounded-full border-8 border-gray-100 border-t-[#004B87] animate-spin" />
+                  </div>
+                ) : currentTx?.analysisResult && (
+                  <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm flex flex-col items-center">
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-4">Property Risk Score</p>
+                    <ScoreGauge score={currentTx.analysisResult.score} />
+                    <button 
+                      onClick={() => onNavigateToAnalyzer?.(currentTx.originalFile, currentTx.analysisResult, currentTx.address)} 
+                      className="mt-4 text-[10px] font-bold text-gray-400 uppercase tracking-widest hover:text-[#004B87] transition-colors flex items-center gap-1"
+                    >
+                      See More <ChevronRight size={10} />
+                    </button>
+                  </motion.div>
+                )}
+
                 <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className={`rounded-2xl border p-6 shadow-sm font-sans ${currentResult.status === 'PASS' ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'}`}>
                   <div className="flex flex-col text-gray-900">
                     <div className="flex items-start gap-4 text-gray-900">
@@ -595,10 +799,23 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavig
                         <p className={`text-[13px] leading-relaxed font-medium ${currentResult.status === 'PASS' ? 'text-green-800' : 'text-red-800'}`}>{currentResult.message}</p>
                       </div>
                     </div>
-                    {currentResult.status === 'FAIL' && (
+                    {currentResult.status !== 'PASS' && (
                       <div className="mt-6 flex flex-col items-center space-y-3">
-                        <button onClick={startManualEdit} className="w-full bg-red-600 text-white py-2.5 rounded-xl font-bold text-[11px] uppercase tracking-widest hover:bg-red-700 transition-all border-none">Edit Manually</button>
-                        <button className="w-full border-2 border-red-600 text-red-600 py-2.5 rounded-xl font-bold text-[11px] uppercase tracking-widest hover:bg-red-50 transition-all">Auto-fix by AI</button>
+                        <button 
+                          onClick={() => {
+                            if (currentResult.error_type !== 'EXPIRED_POA' && currentResult.error_type !== 'SPRINGING_CLAUSE') {
+                              startManualEdit();
+                            }
+                          }} 
+                          className={`w-full text-white py-2.5 rounded-xl font-bold text-[11px] uppercase tracking-widest transition-all border-none ${currentResult.status === 'FAIL' ? 'bg-red-600 hover:bg-red-700' : 'bg-amber-600 hover:bg-amber-700'}`}
+                        >
+                          {currentResult.error_type === 'EXPIRED_POA' ? 'Request a ratification of deed' : 
+                           currentResult.error_type === 'SPRINGING_CLAUSE' ? 'Notify and Request Information' : 
+                           'Edit Manually'}
+                        </button>
+                        <button className={`w-full border-2 py-2.5 rounded-xl font-bold text-[11px] uppercase tracking-widest hover:bg-opacity-10 transition-all ${currentResult.status === 'FAIL' ? 'border-red-600 text-red-600 hover:bg-red-50' : 'border-amber-600 text-amber-600 hover:bg-amber-50'}`}>
+                          Auto-fix by AI
+                        </button>
                       </div>
                     )}
                   </div>

@@ -7,13 +7,29 @@ import { PropertyAnalyzerPage } from './components/PropertyAnalyzerPage';
 export default function App() {
   const [view, setView] = useState<'home' | 'workspace' | 'analyzer'>('home');
   const [targetSection, setTargetSection] = useState<string | null>(null);
+  const [analyzerInitialData, setAnalyzerInitialData] = useState<{file?: File, result?: any, address?: string} | null>(null);
 
   const navigateToHome = (sectionId?: string) => {
     setView('home');
+    setAnalyzerInitialData(null);
     if (sectionId) {
       setTargetSection(sectionId);
       setTimeout(() => setTargetSection(null), 100);
     }
+  };
+
+  const handleNavigateToAnalyzer = (file?: File, result?: any, address?: string) => {
+    if (file) {
+      setAnalyzerInitialData({ file, result, address });
+    } else {
+      setAnalyzerInitialData(null);
+    }
+    setView('analyzer');
+  };
+
+  const handleNavigateToFaster = () => {
+    setAnalyzerInitialData(null);
+    setView('workspace');
   };
 
   return (
@@ -27,8 +43,8 @@ export default function App() {
           transition={{ duration: 0.4 }}
         >
           <HomePage
-            onNavigateToFaster={() => setView('workspace')}
-            onNavigateToAnalyzer={() => setView('analyzer')}
+            onNavigateToFaster={handleNavigateToFaster}
+            onNavigateToAnalyzer={() => handleNavigateToAnalyzer()}
             scrollToSection={targetSection}
           />
         </motion.div>
@@ -42,8 +58,11 @@ export default function App() {
         >
           <PropertyAnalyzerPage
             onBack={() => navigateToHome()}
-            onNavigateToFaster={() => setView('workspace')}
+            onNavigateToFaster={handleNavigateToFaster}
             onNavigateHomeSection={navigateToHome}
+            initialFile={analyzerInitialData?.file}
+            initialResult={analyzerInitialData?.result}
+            initialAddress={analyzerInitialData?.address}
           />
         </motion.div>
       ) : (
@@ -57,7 +76,7 @@ export default function App() {
           <FASTFileWorkspace
             onBackToHome={() => navigateToHome()}
             onNavigateHomeSection={navigateToHome}
-            onNavigateToAnalyzer={() => setView('analyzer')}
+            onNavigateToAnalyzer={handleNavigateToAnalyzer}
           />
         </motion.div>
       )}

@@ -49,6 +49,9 @@ interface PropertyAnalyzerPageProps {
   onBack: () => void;
   onNavigateToFaster?: () => void;
   onNavigateHomeSection?: (sectionId: string) => void;
+  initialFile?: File;
+  initialResult?: AnalysisResult;
+  initialAddress?: string;
 }
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
@@ -201,7 +204,7 @@ function RiskCard({ comment, index }: { comment: FlaggedComment; index: number }
 
 // ─── Main Component ──────────────────────────────────────────────────────────
 
-export function PropertyAnalyzerPage({ onBack, onNavigateToFaster, onNavigateHomeSection }: PropertyAnalyzerPageProps) {
+export function PropertyAnalyzerPage({ onBack, onNavigateToFaster, onNavigateHomeSection, initialFile, initialResult, initialAddress }: PropertyAnalyzerPageProps) {
   const [step, setStep] = useState<'upload' | 'analyzing' | 'results'>('upload');
   const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
@@ -228,6 +231,16 @@ export function PropertyAnalyzerPage({ onBack, onNavigateToFaster, onNavigateHom
   const chatEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    if (initialFile && initialResult) {
+      setPdfFile(initialFile);
+      setPdfUrl(URL.createObjectURL(initialFile));
+      setResult(initialResult);
+      setUserContext(prev => ({ ...prev, address: initialAddress || '' }));
+      setStep('results');
+    }
+  }, [initialFile, initialResult, initialAddress]);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
