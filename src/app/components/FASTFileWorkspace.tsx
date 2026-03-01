@@ -24,14 +24,19 @@ import {
   Loader2,
   Database,
   Layers,
+  Edit3,
+  Wand2,
+  Save,
+  ArrowLeft,
+  MapPin,
   SendHorizontal,
   Building2,
   Clock,
   ThumbsUp,
   FileCheck,
+  History,
   PartyPopper,
-  Mail,
-  ArrowLeft
+  Mail
 } from 'lucide-react';
 
 interface FASTFileWorkspaceProps {
@@ -58,6 +63,16 @@ interface Transaction {
   activeDoc: DocId;
   validationResults: Record<string, ValidationData>;
   isProcessing: boolean;
+  isEditingManually: boolean;
+  manualCorrections: {
+    address?: string;
+  };
+  auditHistory: {
+    timestamp: string;
+    field: string;
+    oldValue: string;
+    newValue: string;
+  }[];
 }
 
 export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection }: FASTFileWorkspaceProps) {
@@ -76,7 +91,6 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection }: FASTF
 
   const currentTx = transactions.find(t => t.id === currentTxId);
 
-  // Auto-switch to POA on transaction change
   useEffect(() => {
     if (currentTxId) {
       setTransactions(prev => prev.map(t => 
@@ -114,7 +128,10 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection }: FASTF
       deedFileUrl: `/sample-data/sample_POA_DEEDS_PAIRS/${scenarioMatch[0]}_GrantDeed.pdf`,
       activeDoc: 'uploaded_poa',
       validationResults: {},
-      isProcessing: false
+      isProcessing: false,
+      isEditingManually: false,
+      manualCorrections: {},
+      auditHistory: []
     };
 
     setTransactions(prev => [...prev, newTx]);
@@ -149,7 +166,7 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection }: FASTF
   const runSmartMerge = async () => {
     if (!currentTx || !currentTxId) return;
 
-    setTransactions(prev => prev.map(t => t.id === currentTxId ? { ...t, isProcessing: true } : t));
+    setTransactions(prev => prev.map(t => t.id === currentTxId ? { ...t, isProcessing: true, isEditingManually: false } : t));
     await new Promise(resolve => setTimeout(resolve, 2000));
 
     try {
@@ -168,6 +185,13 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection }: FASTF
           };
           newResults[currentTx.deedFileName] = { status: 'PASS', message: 'Deed extracted successfully.' };
         }
+        
+        if (currentTx.manualCorrections.address) {
+          newResults[currentTx.poaFileName] = {
+            status: 'PASS',
+            message: 'Audit manually resolved by operator. Address corrected and verified against property records.'
+          };
+        }
 
         setTransactions(prev => prev.map(t => 
           t.id === currentTxId ? { ...t, isProcessing: false, validationResults: newResults } : t
@@ -177,6 +201,36 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection }: FASTF
       console.error("Smart Merge failed:", error);
       setTransactions(prev => prev.map(t => t.id === currentTxId ? { ...t, isProcessing: false } : t));
     }
+  };
+
+  const startManualEdit = () => {
+    if (!currentTxId) return;
+    setTransactions(prev => prev.map(t => t.id === currentTxId ? { ...t, isEditingManually: true } : t));
+  };
+
+  const cancelManualEdit = () => {
+    if (!currentTxId) return;
+    setTransactions(prev => prev.map(t => t.id === currentTxId ? { ...t, isEditingManually: false } : t));
+  };
+
+  const updateCorrection = (field: 'address', value: string) => {
+    if (!currentTxId || !currentTx) return;
+    
+    setTransactions(prev => prev.map(t => 
+      t.id === currentTxId ? { 
+        ...t, 
+        manualCorrections: { ...t.manualCorrections, [field]: value },
+        auditHistory: [
+          ...t.auditHistory,
+          {
+            timestamp: new Date().toLocaleTimeString(),
+            field: 'Property Address',
+            oldValue: 'Detected Mismatch',
+            newValue: value
+          }
+        ]
+      } : t
+    ));
   };
 
   const setActiveDoc = (id: DocId) => {
@@ -265,6 +319,20 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection }: FASTF
                 </div>
               )}
 
+              {currentTx && currentTx.auditHistory.length > 0 && (
+                <div className="bg-gray-50 rounded-2xl p-6 border border-gray-100 text-left">
+                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-4 flex items-center gap-2"><History size={14} /> Audit Summary</p>
+                  <div className="space-y-3">
+                    {currentTx.auditHistory.map((log, i) => (
+                      <div key={i} className="text-sm font-medium text-gray-700 flex justify-between border-b border-gray-200/50 pb-2">
+                        <span>{log.field} Correction</span>
+                        <span className="text-[#004B87] font-bold">{log.newValue}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div className="space-y-4">
                 {view === 'submitted' && (
                   <button onClick={() => setView('approved')} className="w-full bg-[#004B87] hover:bg-[#003666] text-white py-5 rounded-2xl font-bold text-lg shadow-xl flex items-center justify-center gap-3 transition-all">Check Government Status <Clock size={20} /></button>
@@ -315,8 +383,8 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection }: FASTF
           </div>
           {transactions.length > 0 && (
             <div className="flex items-center gap-2 border-l border-gray-200 pl-6">
-              <span className="text-[10px] text-gray-400 uppercase tracking-widest">Active Transactions:</span>
-              <div className="relative group text-gray-900">
+              <span className="text-[10px] text-gray-400 uppercase tracking-widest text-gray-900">Context:</span>
+              <div className="relative group">
                 <select value={currentTxId || ''} onChange={(e) => setCurrentTxId(e.target.value)} className="bg-white border border-gray-200 rounded px-3 py-1 pr-8 text-xs font-bold appearance-none cursor-pointer hover:border-[#004B87] transition-colors outline-none text-[#004B87]">
                   {transactions.map(t => (<option key={t.id} value={t.id}>{t.id} ({t.scenario.toUpperCase()})</option>))}
                 </select>
@@ -327,16 +395,19 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection }: FASTF
         </div>
         <div className="flex items-center gap-4">
           {currentTx?.isProcessing && (
-            <div className="flex items-center gap-2 text-[10px] text-blue-600 font-bold uppercase tracking-widest"><Loader2 size={12} className="animate-spin" /> AI Analyzing Relationships...</div>
+            <div className="flex items-center gap-2 text-[10px] text-blue-600 font-bold uppercase tracking-widest"><Loader2 size={12} className="animate-spin" /> Analyzing Document...</div>
+          )}
+          {currentTx?.isEditingManually && (
+            <div className="flex items-center gap-2 text-[10px] text-red-600 font-bold uppercase tracking-widest bg-red-50 px-2 py-1 rounded border border-red-100"><Edit3 size={12} /> Target Manual Override Active</div>
           )}
           <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400 border border-gray-200 px-2 py-0.5 rounded">Node: 04</div>
         </div>
       </motion.div>
 
       <div className="flex-1 grid grid-cols-[300px_1fr_340px] gap-0 overflow-hidden text-gray-900">
-        <motion.div initial={{ x: -20, opacity: 0 }} animate={{ x: 0, opacity: 1 }} className="bg-white border-r border-gray-300 p-5 overflow-y-auto">
+        <div className="bg-white border-r border-gray-300 p-5 overflow-y-auto text-gray-900">
           <div className="mb-8">
-            <h2 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4 font-sans">Ingestion</h2>
+            <h2 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4">Ingestion</h2>
             <input type="file" ref={fileInputRef} className="hidden" accept=".pdf" onChange={handleFileUpload} />
             <motion.div whileHover={{ scale: 1.02 }} onClick={() => fileInputRef.current?.click()} className="border-2 border-dashed border-gray-200 rounded-xl p-6 text-center bg-gray-50 hover:bg-blue-50 cursor-pointer transition-all">
               <Upload className="mx-auto mb-3 text-gray-400" size={32} />
@@ -346,7 +417,7 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection }: FASTF
           </div>
 
           {currentTx && (
-            <div className="space-y-8 font-sans">
+            <div className="space-y-8">
               <div>
                 <button onClick={() => setSourceDocsExpanded(!sourceDocsExpanded)} className="flex items-center justify-between w-full text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-4 hover:text-[#004B87]">
                   <span>Source Documents</span>
@@ -354,8 +425,8 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection }: FASTF
                 </button>
                 <AnimatePresence>
                   {sourceDocsExpanded && (
-                    <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="space-y-2 overflow-hidden">
-                      <div onClick={() => setActiveDoc('uploaded_poa')} className={`group flex items-center justify-between p-2 rounded-lg cursor-pointer transition-all ${currentTx.activeDoc === 'uploaded_poa' ? 'bg-blue-50 text-blue-700 font-bold' : 'hover:bg-gray-50 text-gray-600 font-medium'}`}>
+                    <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} className="space-y-2 overflow-hidden text-gray-900">
+                      <div onClick={() => setActiveDoc('uploaded_poa')} className={`group flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition-all ${currentTx.activeDoc === 'uploaded_poa' ? 'bg-blue-50 text-blue-700 font-bold shadow-sm' : 'hover:bg-gray-50 text-gray-600 font-medium'}`}>
                         <div className="flex items-center gap-2 text-sm overflow-hidden">
                           <FileText size={14} className={currentTx.activeDoc === 'uploaded_poa' ? 'text-blue-600' : 'text-gray-400'} />
                           <span className="truncate">{currentTx.poaFileName}</span>
@@ -378,8 +449,8 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection }: FASTF
                 </button>
                 <AnimatePresence>
                   {closingDocsExpanded && (
-                    <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="space-y-2 overflow-hidden text-gray-900">
-                      <div onClick={() => setActiveDoc('database_deed')} className={`group flex items-center justify-between p-2 rounded-lg cursor-pointer transition-all ${currentTx.activeDoc === 'database_deed' ? 'bg-blue-50 text-blue-700 font-bold' : 'hover:bg-gray-50 text-gray-600 font-medium'}`}>
+                    <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} className="space-y-2 overflow-hidden">
+                      <div onClick={() => setActiveDoc('database_deed')} className={`group flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition-all ${currentTx.activeDoc === 'database_deed' ? 'bg-blue-50 text-blue-700 font-bold shadow-sm' : 'hover:bg-gray-50 text-gray-600 font-medium'}`}>
                         <div className="flex items-center gap-2 text-sm overflow-hidden">
                           <Database size={14} className={currentTx.activeDoc === 'database_deed' ? 'text-blue-600' : 'text-gray-400'} />
                           <span className="truncate">{currentTx.deedFileName}</span>
@@ -396,18 +467,18 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection }: FASTF
               </div>
             </div>
           )}
-        </motion.div>
+        </div>
 
-        <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.4, delay: 0.3 }} className="bg-gray-100 p-8 overflow-y-auto flex flex-col">
-          <motion.div key={`${currentTxId}-${currentTx?.activeDoc}`} initial={{ opacity: 0, scale: 0.99 }} animate={{ opacity: 1, scale: 1 }} className="bg-white rounded-lg shadow-xl flex-1 max-w-5xl mx-auto w-full flex flex-col overflow-hidden border border-gray-200">
-            <div className="bg-gray-800 text-white px-5 py-3 flex items-center justify-between text-xs font-bold uppercase tracking-widest font-sans">
+        <div className="bg-gray-100 p-8 overflow-y-auto flex flex-col">
+          <motion.div key={`${currentTxId}-${currentTx?.activeDoc}`} className={`bg-white rounded-2xl shadow-xl flex-1 max-w-5xl mx-auto w-full flex flex-col overflow-hidden border-2 transition-all ${currentTx?.isEditingManually ? 'border-red-500 ring-4 ring-red-50' : 'border-gray-200'}`}>
+            <div className={`${currentTx?.isEditingManually ? 'bg-red-600' : 'bg-gray-800'} text-white px-5 py-3 flex items-center justify-between text-xs font-bold uppercase tracking-widest font-sans text-gray-100`}>
               <div className="flex items-center gap-3">
-                <FileText size={16} className="text-blue-400" />
-                <span>{currentTx?.activeDoc === 'uploaded_poa' ? currentTx.poaFileName : currentTx?.deedFileName || 'Document Viewer'}</span>
+                {currentTx?.isEditingManually ? <Edit3 size={16} /> : <FileText size={16} className="text-blue-400" />}
+                <span>{currentTx?.isEditingManually ? `EDITING: ${currentTx.poaFileName}` : (currentTx?.activeDoc === 'uploaded_poa' ? currentTx.poaFileName : currentTx?.deedFileName || 'Document Viewer')}</span>
               </div>
-              <div className="flex items-center gap-4 text-gray-100">
-                <div className="bg-gray-700 px-3 py-1 rounded text-[10px]">SECURE PREVIEW</div>
-                <MoreHorizontal size={18} className="cursor-pointer hover:text-blue-400 opacity-50" />
+              <div className="flex items-center gap-4">
+                <div className="bg-white/10 px-3 py-1 rounded text-[10px]">SECURE AUDIT ACTIVE</div>
+                <MoreHorizontal size={18} className="opacity-50" />
               </div>
             </div>
 
@@ -422,82 +493,125 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection }: FASTF
                   <p className="font-bold uppercase tracking-[0.3em] text-gray-300">Select a document</p>
                 </div>
               )}
+              {currentTx?.isEditingManually && (
+                <div className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-red-600 text-white px-6 py-2 rounded-full font-bold text-xs shadow-2xl border-2 border-white flex items-center gap-2">
+                  <Edit3 size={14} /> USE SIDEBAR TO CORRECT FIELDS
+                </div>
+              )}
             </div>
           </motion.div>
 
           <div className="mt-8 flex justify-center gap-4">
-            <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={runSmartMerge} className="bg-[#004B87] hover:bg-[#003666] text-white px-12 py-4 rounded-full font-bold flex items-center justify-center gap-3 shadow-2xl transition-all disabled:opacity-50 font-sans" disabled={!currentTx || currentTx.isProcessing}>
+            <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={runSmartMerge} className="bg-[#004B87] hover:bg-[#003666] text-white px-12 py-4 rounded-full font-bold flex items-center justify-center gap-3 shadow-2xl transition-all disabled:opacity-50 font-sans uppercase tracking-widest text-sm" disabled={!currentTx || currentTx.isProcessing}>
               {currentTx?.isProcessing ? <Loader2 size={20} className="animate-spin" /> : <Sparkles size={20} />} Smart Merge & Validate
             </motion.button>
             {allPassed && (
-              <motion.button initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} onClick={() => setView('submitted')} className="bg-green-600 hover:bg-green-700 text-white px-12 py-4 rounded-full font-bold flex items-center justify-center gap-3 shadow-2xl transition-all font-sans">
+              <motion.button initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} onClick={() => setView('submitted')} className="bg-green-600 hover:bg-green-700 text-white px-12 py-4 rounded-full font-bold flex items-center justify-center gap-3 shadow-2xl transition-all font-sans uppercase tracking-widest text-sm">
                 <FileCheck size={20} /> Complete Task
               </motion.button>
             )}
           </div>
-        </motion.div>
+        </div>
 
-        <motion.div initial={{ x: 20, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.4 }} className="bg-white border-l border-gray-300 p-6 overflow-y-auto text-gray-900">
+        <div className="bg-white border-l border-gray-300 p-6 overflow-y-auto">
           <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-[#004B87] mb-8 font-sans">
             <div className="w-2 h-2 rounded-full bg-blue-500 animate-ping"></div> Compliance Monitor
           </div>
 
           <AnimatePresence mode="wait">
-            {currentResult ? (
-              <motion.div key={currentTx?.id} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className={`rounded-2xl border p-6 shadow-sm font-sans ${currentResult.status === 'PASS' ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'}`}>
+            {currentTx?.isEditingManually ? (
+              <motion.div key="edit" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl border-2 border-red-500 p-6 shadow-xl font-sans">
                 <div className="flex flex-col text-gray-900">
-                  <div className="flex items-start gap-4">
-                    {currentResult.status === 'PASS' ? <CheckCircle size={24} className="text-green-600 mt-0.5" /> : <AlertCircle size={24} className="text-red-600 mt-0.5" />}
-                    <div className="flex-1">
-                      <h3 className={`font-bold text-sm mb-2 ${currentResult.status === 'PASS' ? 'text-green-900' : 'text-red-900'}`}>{currentResult.status === 'PASS' ? 'Audit Passed' : 'Compliance Failure'}</h3>
-                      <p className={`text-[13px] leading-relaxed font-medium ${currentResult.status === 'PASS' ? 'text-green-800' : 'text-red-800'}`}>{currentResult.message}</p>
+                  <h3 className="font-bold text-sm text-red-900 mb-2 uppercase">Manual Override</h3>
+                  <div className="space-y-4 mb-8">
+                    <div>
+                      <label className="text-[10px] font-bold text-gray-400 uppercase mb-1.5 block">Correct Address</label>
+                      <input type="text" value={currentTx.manualCorrections.address || ''} onChange={(e) => updateCorrection('address', e.target.value)} placeholder="Correct property address" className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-red-500 text-gray-900" />
                     </div>
+                  </div>
+                  <div className="space-y-3">
+                    <button onClick={runSmartMerge} className="w-full bg-red-600 text-white py-3 rounded-xl font-bold text-[11px] uppercase tracking-widest hover:bg-red-700 transition-all flex items-center justify-center gap-2 shadow-lg shadow-red-900/20"><Save size={14} /> Submit Update</button>
+                    <button onClick={cancelManualEdit} className="w-full bg-gray-50 border border-gray-200 text-gray-500 py-3 rounded-xl font-bold text-[11px] uppercase tracking-widest hover:bg-gray-100 transition-all text-gray-900">Discard</button>
                   </div>
                 </div>
               </motion.div>
+            ) : currentResult ? (
+              <div className="space-y-6">
+                <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className={`rounded-2xl border p-6 shadow-sm font-sans ${currentResult.status === 'PASS' ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'}`}>
+                  <div className="flex flex-col text-gray-900">
+                    <div className="flex items-start gap-4 text-gray-900">
+                      {currentResult.status === 'PASS' ? <CheckCircle size={24} className="text-green-600 mt-0.5" /> : <AlertCircle size={24} className="text-red-600 mt-0.5" />}
+                      <div className="flex-1">
+                        <h3 className={`font-bold text-sm mb-2 uppercase tracking-tight ${currentResult.status === 'PASS' ? 'text-green-900' : 'text-red-900'}`}>{currentResult.status === 'PASS' ? 'Audit Passed' : 'Compliance Failure'}</h3>
+                        <p className={`text-[13px] leading-relaxed font-medium ${currentResult.status === 'PASS' ? 'text-green-800' : 'text-red-800'}`}>{currentResult.message}</p>
+                      </div>
+                    </div>
+                    {currentResult.status === 'FAIL' && (
+                      <div className="mt-6 flex flex-col items-center space-y-3">
+                        <button onClick={startManualEdit} className="w-full bg-red-600 text-white py-2.5 rounded-xl font-bold text-[11px] uppercase tracking-widest hover:bg-red-700 transition-all border-none">Edit Manually</button>
+                        <button className="w-full border-2 border-red-600 text-red-600 py-2.5 rounded-xl font-bold text-[11px] uppercase tracking-widest hover:bg-red-50 transition-all">Auto-fix by AI</button>
+                      </div>
+                    )}
+                  </div>
+                </motion.div>
+
+                {currentTx.auditHistory.length > 0 && (
+                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="pt-6 border-t border-gray-100 text-gray-900">
+                    <div className="flex items-center gap-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-4"><History size={14} /> Audit History</div>
+                    <div className="space-y-4">
+                      {currentTx.auditHistory.map((log, i) => (
+                        <div key={i} className="bg-gray-50 rounded-xl p-4 border border-gray-100">
+                          <p className="text-[9px] text-[#004B87] font-bold mb-1 uppercase">{log.timestamp} - Correction Applied</p>
+                          <p className="text-[12px] font-medium text-gray-600">{log.field} set to: <span className="text-gray-900 font-bold">{log.newValue}</span></p>
+                        </div>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </div>
             ) : (
-              <div className="flex flex-col items-center justify-center py-20 text-center opacity-30 px-4 font-sans">
+              <div className="flex flex-col items-center justify-center py-20 text-center opacity-30 text-gray-900">
                 <Shield size={64} className="mb-6 text-gray-300" />
-                <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400 leading-relaxed">{currentTx ? 'Select document to view results' : 'Waiting for ingestion...'}</p>
+                <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400 leading-tight">Waiting for<br />audit data...</p>
               </div>
             )}
           </AnimatePresence>
-        </motion.div>
+        </div>
       </div>
 
       <footer className="bg-white border-t border-gray-200 px-6 py-4 flex items-center justify-between text-[11px] font-bold text-gray-400 uppercase tracking-wider font-sans">
-        <div className="flex items-center gap-8">
-          <div className="flex items-center gap-2"><Lock size={12} className="text-gray-300" /> Secure Protocol</div>
-          <div className="flex items-center gap-2"><Shield size={12} className="text-gray-300" /> Compliance Active</div>
+        <div className="flex items-center gap-8 text-gray-400">
+          <div className="flex items-center gap-2"><Lock size={12} /> Encrypted</div>
+          <div className="flex items-center gap-2"><Shield size={12} /> Node Active</div>
         </div>
-        <div className="flex items-center gap-8">
+        <div className="flex items-center gap-8 text-gray-400">
           <div className="flex items-center gap-2"><div className="w-1.5 h-1.5 rounded-full bg-green-500"></div> System Live</div>
           <span>© {new Date().getFullYear()} FASTER Tech</span>
         </div>
       </footer>
 
-      <motion.button onClick={() => setChatOpen(!chatOpen)} initial={{ scale: 0 }} animate={{ scale: 1 }} whileHover={{ scale: 1.1 }} className="fixed bottom-6 right-6 w-16 h-16 bg-[#004B87] text-white rounded-full shadow-2xl flex items-center justify-center z-50 border-4 border-white">
+      <motion.button onClick={() => setChatOpen(!chatOpen)} whileHover={{ scale: 1.1 }} className="fixed bottom-6 right-6 w-16 h-16 bg-[#004B87] text-white rounded-full shadow-2xl flex items-center justify-center z-50 border-4 border-white">
         {chatOpen ? <X size={24} /> : <MessageCircle size={24} />}
       </motion.button>
 
       <AnimatePresence>
         {chatOpen && (
-          <motion.div initial={{ opacity: 0, y: 20, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 20, scale: 0.9 }} className="fixed bottom-28 right-6 w-96 h-[500px] bg-white rounded-2xl shadow-2xl z-50 flex flex-col overflow-hidden border border-gray-100 font-sans text-gray-900">
-            <div className="bg-[#004B87] text-white px-5 py-4 flex items-center justify-between text-gray-100">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }} className="fixed bottom-28 right-6 w-96 h-[500px] bg-white rounded-2xl shadow-2xl z-50 flex flex-col overflow-hidden border border-gray-100 font-sans text-gray-900">
+            <div className="bg-[#004B87] text-white px-5 py-4 flex items-center justify-between">
               <h3 className="font-bold text-sm tracking-wide uppercase">FAST Co-Pilot</h3>
-              <X size={18} className="cursor-pointer opacity-70 hover:opacity-100" onClick={() => setChatOpen(false)} />
+              <X size={18} className="cursor-pointer opacity-70" onClick={() => setChatOpen(false)} />
             </div>
             <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-gray-50 text-gray-900">
-              {chatMessages.map((msg, index) => (
-                <div key={index} className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
+              {chatMessages.map((msg, i) => (
+                <div key={i} className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
                   <div className={`max-w-[80%] px-4 py-3 rounded-2xl text-sm font-medium shadow-sm ${msg.sender === 'user' ? 'bg-[#004B87] text-white' : 'bg-white text-gray-800'}`}>{msg.text}</div>
                 </div>
               ))}
             </div>
             <div className="p-4 bg-white border-t border-gray-100 text-gray-900">
               <form onSubmit={(e) => { e.preventDefault(); if (chatMessage.trim()) { setChatMessages([...chatMessages, { text: chatMessage, sender: 'user' }]); setChatMessage(''); } }} className="flex gap-2">
-                <input type="text" value={chatMessage} onChange={(e) => setChatMessage(e.target.value)} placeholder="Type your message..." className="flex-1 px-4 py-2 bg-gray-100 border-none rounded-xl focus:ring-2 focus:ring-[#004B87] text-sm text-gray-900" />
-                <button type="submit" className="bg-[#004B87] text-white p-2 rounded-xl hover:bg-[#003666] transition-all"><Send size={18} /></button>
+                <input type="text" value={chatMessage} onChange={(e) => setChatMessage(e.target.value)} placeholder="Type message..." className="flex-1 px-4 py-2 bg-gray-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-[#004B87] text-gray-900" />
+                <button type="submit" className="bg-[#004B87] text-white p-2 rounded-xl"><Send size={18} /></button>
               </form>
             </div>
           </motion.div>

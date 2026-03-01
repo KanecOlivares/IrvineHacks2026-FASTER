@@ -1,0 +1,10 @@
+{
+  "Uniform_Statutory_POA.pdf": {
+    "status": "PASS",
+    "message": "POA verified for Uniform Statutory requirements. Signature and notary seals are valid."
+  },
+  "Special_POA_JohnDoe.pdf": {
+    "status": "FAIL",
+    "message": "The Special POA is restricted to 123 Main St. Agent cannot sign for 456 Oak St."
+  }
+}
