@@ -75,6 +75,8 @@ interface Transaction {
     oldValue: string;
     newValue: string;
   }[];
+  address?: string;
+  date?: string;
 }
 
 export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavigateToAnalyzer }: FASTFileWorkspaceProps) {
@@ -109,59 +111,81 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavig
     const files = event.target.files;
     if (!files || files.length === 0) return;
 
-    const file = files[0];
-    const fileName = file.name;
+    const newTransactions: Transaction[] = [];
+    let lastTxId = '';
 
-    const scenarioMatch = fileName.match(/(Scenario\d+)/i);
-    if (!scenarioMatch) {
-      alert("Please upload a file with a Scenario prefix (e.g., Scenario1_POA.pdf)");
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      const fileName = file.name;
+
+      const scenarioMatch = fileName.match(/(Scenario\d+)/i);
+      if (!scenarioMatch) {
+        console.warn(`Skipping ${fileName}: Missing Scenario prefix`);
+        continue;
+      }
+
+      const scenario = scenarioMatch[0].toLowerCase();
+      const txId = createTransactionId();
+      lastTxId = txId;
+
+      const newTx: Transaction = {
+        id: txId,
+        scenario: scenario,
+        poaFileName: fileName,
+        poaFileUrl: URL.createObjectURL(file),
+        deedFileName: `${scenarioMatch[0]}_GrantDeed.pdf`,
+        deedFileUrl: `/sample_data/sample_POA_DEED_PAIRS/${scenarioMatch[0]}_GrantDeed.pdf`,
+        activeDoc: 'uploaded_poa',
+        validationResults: {},
+        isProcessing: false,
+        isEditingManually: false,
+        manualCorrections: {},
+        auditHistory: []
+      };
+      newTransactions.push(newTx);
+    }
+
+    if (newTransactions.length === 0) {
+      alert("Please upload file(s) with a Scenario prefix (e.g., Scenario1_POA.pdf)");
+      event.target.value = '';
       return;
     }
 
-    const scenario = scenarioMatch[0].toLowerCase();
-    const txId = createTransactionId();
-    
-    const newTx: Transaction = {
-      id: txId,
-      scenario: scenario,
-      poaFileName: fileName,
-      poaFileUrl: URL.createObjectURL(file),
-      deedFileName: `${scenarioMatch[0]}_GrantDeed.pdf`,
-      deedFileUrl: `/sample-data/sample_POA_DEEDS_PAIRS/${scenarioMatch[0]}_GrantDeed.pdf`,
-      activeDoc: 'uploaded_poa',
-      validationResults: {},
-      isProcessing: false,
-      isEditingManually: false,
-      manualCorrections: {},
-      auditHistory: []
-    };
+    setTransactions(prev => [...prev, ...newTransactions]);
+    setCurrentTxId(lastTxId);
+    event.target.value = '';
 
-    setTransactions(prev => [...prev, newTx]);
-    setCurrentTxId(txId);
+    // Trigger validation for each new transaction
+    for (const tx of newTransactions) {
+      try {
+        const response = await fetch(`/sample_data/POA_agent_cached_responses/${tx.scenario}.json?t=${Date.now()}`);
+        if (response.ok) {
+          const rawData = await response.json();
+          let results: Record<string, ValidationData> = {};
 
-    try {
-      const response = await fetch(`/sample-data/POA_agent_cached_responses/${scenario}.json?t=${Date.now()}`);
-      if (response.ok) {
-        const rawData = await response.json();
-        let results: Record<string, ValidationData> = {};
+          if (rawData[tx.poaFileName]) {
+            results = rawData;
+          } else {
+            results[tx.poaFileName] = {
+              status: rawData.status === 'WARNING' ? 'FAIL' : rawData.status,
+              message: rawData.message,
+              error_type: rawData.error_type
+            };
+            results[tx.deedFileName] = { status: 'PASS', message: 'Deed extracted successfully.' };
+          }
 
-        if (rawData[fileName]) {
-          results = rawData;
-        } else {
-          results[fileName] = {
-            status: rawData.status === 'WARNING' ? 'FAIL' : rawData.status,
-            message: rawData.message,
-            error_type: rawData.error_type
-          };
-          results[newTx.deedFileName] = { status: 'PASS', message: 'Deed extracted successfully.' };
+          setTransactions(prev => prev.map(t => 
+            t.id === tx.id ? { 
+              ...t, 
+              validationResults: results,
+              address: rawData.deed_data?.property_address,
+              date: rawData.deed_data?.deed_date
+            } : t
+          ));
         }
-
-        setTransactions(prev => prev.map(t => 
-          t.id === txId ? { ...t, validationResults: results } : t
-        ));
+      } catch (err) {
+        console.warn("Could not load validation JSON:", err);
       }
-    } catch (err) {
-      console.warn("Could not load validation JSON:", err);
     }
   };
 
@@ -172,7 +196,7 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavig
     await new Promise(resolve => setTimeout(resolve, 2000));
 
     try {
-      const response = await fetch(`/sample-data/POA_agent_cached_responses/${currentTx.scenario}.json?t=${Date.now()}`);
+      const response = await fetch(`/sample_data/POA_agent_cached_responses/${currentTx.scenario}.json?t=${Date.now()}`);
       if (response.ok) {
         const rawData = await response.json();
         let newResults: Record<string, ValidationData> = {};
@@ -196,7 +220,13 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavig
         }
 
         setTransactions(prev => prev.map(t => 
-          t.id === currentTxId ? { ...t, isProcessing: false, validationResults: newResults } : t
+          t.id === currentTxId ? { 
+            ...t, 
+            isProcessing: false, 
+            validationResults: newResults,
+            address: rawData.deed_data?.property_address,
+            date: rawData.deed_data?.deed_date
+          } : t
         ));
       }
     } catch (error) {
@@ -242,16 +272,26 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavig
 
   const finishTransaction = () => {
     if (!currentTxId) return;
-    setTransactions(prev => prev.filter(t => t.id !== currentTxId));
-    setCurrentTxId(transactions.length > 1 ? transactions[0].id : null);
+    const txToRevoke = transactions.find(t => t.id === currentTxId);
+    if (txToRevoke) URL.revokeObjectURL(txToRevoke.poaFileUrl);
+    
+    const remaining = transactions.filter(t => t.id !== currentTxId);
+    setTransactions(remaining);
+    setCurrentTxId(remaining.length > 0 ? remaining[0].id : null);
     setView('workspace');
   };
 
+  // Track transactions in a ref to safely revoke URLs on unmount
+  const transactionsRef = useRef<Transaction[]>([]);
+  useEffect(() => {
+    transactionsRef.current = transactions;
+  }, [transactions]);
+
   useEffect(() => {
     return () => {
-      transactions.forEach(t => URL.revokeObjectURL(t.poaFileUrl));
+      transactionsRef.current.forEach(t => URL.revokeObjectURL(t.poaFileUrl));
     };
-  }, [transactions]);
+  }, []);
 
   const currentResult = (currentTx && currentTx.activeDoc === 'uploaded_poa') 
     ? currentTx.validationResults[currentTx.poaFileName] 
@@ -380,13 +420,17 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavig
         </div>
       </nav>
 
-      <motion.div initial={{ y: -10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="bg-[#F8FAFC] border-b border-gray-200 text-[#004B87] px-6 py-3 flex items-center justify-between text-gray-900">
-        <div className="flex items-center gap-6 text-sm font-semibold">
-          <div className="flex items-center gap-2">
-            <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
-            <span>Workspace: 456 Oak St, Los Angeles, CA</span>
-          </div>
-          {transactions.length > 0 && (
+      {transactions.length > 0 && (
+        <motion.div initial={{ y: -10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="bg-[#F8FAFC] border-b border-gray-200 text-[#004B87] px-6 py-3 flex items-center justify-between text-gray-900">
+          <div className="flex items-center gap-6 text-sm font-semibold">
+            <div className="flex items-center gap-2">
+              <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+              <span>
+                {currentTx?.poaFileName}
+                {currentTx?.address && ` | ${currentTx.address}`}
+                {currentTx?.date && ` | ${currentTx.date}`}
+              </span>
+            </div>
             <div className="flex items-center gap-2 border-l border-gray-200 pl-6">
               <span className="text-[10px] text-gray-400 uppercase tracking-widest text-gray-900">Context:</span>
               <div className="relative group">
@@ -396,24 +440,24 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavig
                 <ChevronDown size={12} className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none opacity-50" />
               </div>
             </div>
-          )}
-        </div>
-        <div className="flex items-center gap-4">
-          {currentTx?.isProcessing && (
-            <div className="flex items-center gap-2 text-[10px] text-blue-600 font-bold uppercase tracking-widest"><Loader2 size={12} className="animate-spin" /> Analyzing Document...</div>
-          )}
-          {currentTx?.isEditingManually && (
-            <div className="flex items-center gap-2 text-[10px] text-red-600 font-bold uppercase tracking-widest bg-red-50 px-2 py-1 rounded border border-red-100"><Edit3 size={12} /> Target Manual Override Active</div>
-          )}
-          <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400 border border-gray-200 px-2 py-0.5 rounded">Node: 04</div>
-        </div>
-      </motion.div>
+          </div>
+          <div className="flex items-center gap-4">
+            {currentTx?.isProcessing && (
+              <div className="flex items-center gap-2 text-[10px] text-blue-600 font-bold uppercase tracking-widest"><Loader2 size={12} className="animate-spin" /> Analyzing Document...</div>
+            )}
+            {currentTx?.isEditingManually && (
+              <div className="flex items-center gap-2 text-[10px] text-red-600 font-bold uppercase tracking-widest bg-red-50 px-2 py-1 rounded border border-red-100"><Edit3 size={12} /> Target Manual Override Active</div>
+            )}
+            <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400 border border-gray-200 px-2 py-0.5 rounded">Node: 04</div>
+          </div>
+        </motion.div>
+      )}
 
       <div className="flex-1 grid grid-cols-[300px_1fr_340px] gap-0 overflow-hidden text-gray-900">
         <div className="bg-white border-r border-gray-300 p-5 overflow-y-auto text-gray-900">
           <div className="mb-8">
             <h2 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4">Ingestion</h2>
-            <input type="file" ref={fileInputRef} className="hidden" accept=".pdf" onChange={handleFileUpload} />
+            <input type="file" ref={fileInputRef} className="hidden" accept=".pdf" onChange={handleFileUpload} multiple />
             <motion.div whileHover={{ scale: 1.02 }} onClick={() => fileInputRef.current?.click()} className="border-2 border-dashed border-gray-200 rounded-xl p-6 text-center bg-gray-50 hover:bg-blue-50 cursor-pointer transition-all">
               <Upload className="mx-auto mb-3 text-gray-400" size={32} />
               <p className="text-sm text-gray-600 font-semibold">Upload POA PDF</p>
