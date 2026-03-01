@@ -1,0 +1,28 @@
+{
+  "principal_name": "Robert Grayson",
+  "principal_address": "310 Palm Ct, Anaheim, CA 92801",
+  "agent_name": "Emily Grayson",
+  "poa_type": "statutory",
+  "powers_granted": {
+    "A": false,
+    "B": false,
+    "C": false,
+    "D": false,
+    "E": true,
+    "F": false,
+    "G": false,
+    "H": false,
+    "I": false,
+    "J": false,
+    "K": false,
+    "L": false,
+    "M": false,
+    "N": false
+  },
+  "real_property_authorized": false,
+  "expiration_date": null,
+  "special_instructions": null,
+  "springing_clause": false,
+  "property_address": null,
+  "is_notarized": true
+}

@@ -1,0 +1,28 @@
+{
+  "principal_name": "William Hartfield",
+  "principal_address": "600 Tustin Ave, Tustin, CA 92780",
+  "agent_name": "Susan Hartfield",
+  "poa_type": "statutory",
+  "powers_granted": {
+    "A": true,
+    "B": false,
+    "C": false,
+    "D": false,
+    "E": true,
+    "F": false,
+    "G": false,
+    "H": false,
+    "I": false,
+    "J": false,
+    "K": false,
+    "L": false,
+    "M": false,
+    "N": false
+  },
+  "real_property_authorized": true,
+  "expiration_date": null,
+  "special_instructions": "This power of attorney shall become effective only upon my medical incapacitation as certified by a physician.",
+  "springing_clause": true,
+  "property_address": null,
+  "is_notarized": true
+}

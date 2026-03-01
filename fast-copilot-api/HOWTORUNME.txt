@@ -1,0 +1,6 @@
+to run
+cd into the fast-copilot-api folder:
+- first make a venv python3 -m venv .venv
+- start the venv source .venv/bin/activate
+then when ur in the venv:
+- uvicorn main:app --reload --port 8000

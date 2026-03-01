@@ -1,43 +1,77 @@
 # AGENT.md — FAST AI Support Agent (Orchestrator Only)
 
-## IMPORTANT
-This AGENT.md defines ONLY the implementation of the **AI Support Agent Orchestrator**.
+---
+
+# IMPORTANT
+
+This AGENT.md defines ONLY the implementation of the **AI Support Agent Orchestrator** inside:
+
+IRVINEHACKS2026-FASTER/support-agent/
 
 DO NOT modify:
-- The Doc Scanner / Explainer service
-- The UI/UX layer
+- doc-scanner-service/
+- frontend-app/
+- infrastructure/
 - Any external microservices
-- Infrastructure outside this service
+- Any shared schema outside this service
 
-Your task is to implement the **Support Agent Backend** only.
+You are implementing the Support Agent Backend only.
 
-This service acts as a **middle-man orchestration layer** between:
+---
+
+# ROLE OF THIS SERVICE
+
+This service acts as a deterministic orchestration layer between:
+
 - Frontend (chat + uploads)
-- Doc Scanner AI Service (friend’s code)
+- Doc Scanner AI Service (external service maintained by teammate)
 
 It does NOT:
-- Perform document analysis
+- Perform document parsing
 - Perform title reasoning
 - Generate independent legal conclusions
+- Call any LLM or generative AI
 - Modify scanner logic
 
 It ONLY:
 - Manages session state
-- Detects intent
+- Detects intent (rule-based)
 - Fills required slots
-- Calls downstream service
-- Normalizes response
-- Returns structured output to frontend
+- Calls downstream scanner service
+- Normalizes scanner output
+- Applies simple risk classification
+- Returns structured response to frontend
+
+---
+
+# AI USAGE POLICY
+
+This service MUST NOT call:
+- OpenAI
+- GPT
+- Any LLM
+- Any embeddings API
+- Any generative AI
+
+Intent detection MUST be rule-based (keyword matching only).
+
+This is a deterministic orchestrator.
 
 ---
 
 # SYSTEM OVERVIEW
 
-Frontend
-   ↓
-AI Support Agent (THIS SERVICE)
-   ↓
-Doc Scanner / Explainer Service (external)
+frontend-app  
+   ↓  
+support-agent (THIS SERVICE)  
+   ↓  
+doc-scanner-service  
+   ↓  
+support-agent  
+   ↓  
+frontend-app  
+
+support-agent is the orchestration boundary.
 
 ---
 
@@ -48,7 +82,7 @@ Doc Scanner / Explainer Service (external)
 Example flow:
 
 1. User: “Why is my insurance so high?”
-2. Agent detects intent: `ANALYZE_DEED_TITLE_RISK`
+2. Agent detects intent: ANALYZE_DEED_TITLE_RISK
 3. Required slots:
    - user_question
    - deed_document
@@ -56,24 +90,23 @@ Example flow:
 5. Once present → call Doc Scanner endpoint
 6. Normalize scanner JSON
 7. Apply risk policy
-8. Return structured response to frontend
+8. Return structured response
 
 ---
 
 # DO NOT IMPLEMENT
 
-- No LLM-heavy reasoning engine
+- No LLM-based classification
 - No document parsing
-- No business logic rewriting of scanner results
+- No rewriting scanner conclusions
+- No modifying scanner repository
 - No new AI models
-- No modifications to scanner repo
+- No business logic beyond defined risk rules
 
 ---
 
-# REQUIRED IMPLEMENTATION
+# PROJECT STRUCTURE (INSIDE support-agent/)
 
-## 1. PROJECT STRUCTURE
-<!-- TODO: ask chat for structure  -->
 support-agent/
 │
 ├── app/
@@ -105,18 +138,19 @@ support-agent/
 ├── requirements.txt
 └── README.md
 
+You ONLY work inside this directory.
 
 ---
 
-# 2. SESSION MODEL
+# SESSION MODEL
 
 Each session must store:
 
-- session_id
+- session_id (UUID)
 - intent (string | null)
 - state (enum)
 - slots (dict)
-- uploaded_files (list)
+- uploaded_files (list of file metadata)
 - messages (minimal history)
 
 States:
@@ -124,15 +158,16 @@ States:
 - WAITING_FOR_DOCS
 - PROCESSING
 - COMPLETE
+- ERROR
 
 ---
 
-# 3. REQUIRED ENDPOINTS
+# REQUIRED ENDPOINTS
 
 ## POST /sessions
-Creates session.
+Creates new session.
 
-Returns:
+Response:
 {
   "session_id": "uuid"
 }
@@ -146,7 +181,7 @@ Input:
   "message": "Why is my insurance so high?"
 }
 
-Returns:
+Response:
 {
   "reply_text": "...",
   "state": "...",
@@ -162,10 +197,11 @@ Returns:
 
 - Accept multipart file
 - Store file
-- Return file_id
+- Generate file_id
+- Attach to session
 - Bind to slot if applicable
 
-Returns:
+Response:
 {
   "file_id": "file_123",
   "state": "PROCESSING | WAITING_FOR_DOCS"
@@ -173,18 +209,32 @@ Returns:
 
 ---
 
-# 4. INTENT IMPLEMENTATION
+# INTENT IMPLEMENTATION
 
 Only implement:
 
 ANALYZE_DEED_TITLE_RISK
 
-Trigger phrases:
-- "insurance high"
+## Trigger Rules (Rule-Based)
+
+Convert message to lowercase.
+
+If message contains:
+- "insurance" AND "high"
 - "title risk"
 - "quitclaim"
 - "is this safe"
 - "why so expensive"
+
+Then intent = ANALYZE_DEED_TITLE_RISK
+
+No ML classification allowed.
+
+---
+
+# SLOT DEFINITIONS
+
+For ANALYZE_DEED_TITLE_RISK:
 
 Required slots:
 - user_question
@@ -192,40 +242,65 @@ Required slots:
 
 ---
 
-# 5. DOWNSTREAM INTEGRATION
+# FILE SLOT BINDING RULE
 
-CODEX MUST:
+When a file is uploaded:
 
-1. Explore friend’s repository
-2. Identify:
-   - Framework used
-   - Endpoint URLs
-   - Expected request format
-   - File handling method
-   - Response schema
+If:
+- intent == ANALYZE_DEED_TITLE_RISK
+- AND deed_document slot is missing
 
-3. Implement client:
+Then:
+- Bind uploaded file to deed_document
 
-doc_scanner_client.py
-
-Must:
-- Send file reference or upload
-- Send user question
-- Handle timeout
-- Handle HTTP errors
-- Return JSON response
-
-DO NOT modify friend’s repo.
+If multiple files uploaded:
+- Use first file unless frontend explicitly specifies otherwise.
 
 ---
 
-# 6. NORMALIZATION LAYER
+# DOWNSTREAM INTEGRATION
+
+CODEX MUST:
+
+1. Explore doc-scanner-service/
+2. Identify:
+   - Framework
+   - Endpoint(s)
+   - Expected request payload
+   - File handling format
+   - Response schema
+
+3. Implement doc_scanner_client.py
+
+Client must:
+- Use environment variable for base URL
+- Send required file + user question
+- Handle timeout
+- Handle HTTP errors
+- Return JSON
+
+DO NOT modify scanner repo.
+
+---
+
+# ENVIRONMENT VARIABLES
+
+Required:
+
+DOC_SCANNER_BASE_URL  
+DOC_SCANNER_TIMEOUT_SECONDS  
+
+Never hardcode endpoints.
+
+---
+
+# NORMALIZATION LAYER
 
 Create:
 
-normalize_scanner_output(raw_json) -> NormalizedResult
+normalize_scanner_output(raw_json)
 
-Expected scanner JSON example:
+Expected scanner input:
 
 {
   "score": 0.43,
@@ -236,7 +311,7 @@ Expected scanner JSON example:
   "answer": "..."
 }
 
-Normalize into:
+Normalized output:
 
 {
   "risk": {
@@ -249,37 +324,42 @@ Normalize into:
   "safety_warning": str | null
 }
 
+Frontend must never see raw scanner JSON.
+
 ---
 
-# 7. RISK POLICY
+<<<<<<< Updated upstream
+# RISK POLICY
 
+Implement:
+
+risk_policy(normalized)
+=======
+# 7. RISK POLICY
+<!-- TODO: ASK ERIC ABOUT RISK POLICY -->
 Implement risk_policy(normalized):
+>>>>>>> Stashed changes
 
 Rules:
 
 IF safety_warning exists:
     level = HIGH
-    status = ESCALATE
 
 ELIF score <= 0.5:
     level = HIGH
-    status = COMPLETE
 
 ELIF score <= 0.75:
     level = MEDIUM
-    status = COMPLETE
 
 ELSE:
     level = LOW
-    status = COMPLETE
 
 Do NOT invent additional reasoning.
-
 Do NOT override scanner conclusions.
 
 ---
 
-# 8. ORCHESTRATOR FLOW
+# ORCHESTRATOR FLOW
 
 On /message:
 
@@ -288,7 +368,7 @@ On /message:
 3. Update slots
 4. Check missing slots
 5. If missing:
-     respond with targeted request
+     reply asking for specific slot
      state = WAITING_FOR_DOCS
 6. If complete:
      state = PROCESSING
@@ -297,57 +377,53 @@ On /message:
      apply risk_policy
      state = COMPLETE
      return structured response
+7. Handle errors gracefully
 
 ---
 
-# 9. FRONTEND RESPONSE FORMAT
+# ERROR HANDLING
 
-Return:
+If doc-scanner-service:
+- Returns non-200 → state = ERROR
+- Times out → state = ERROR
+- Returns invalid JSON → state = ERROR
 
-{
-  "reply_text": "...",
-  "state": "COMPLETE",
-  "intent": "ANALYZE_DEED_TITLE_RISK",
-  "risk": {
-    "score": 0.43,
-    "level": "HIGH"
-  },
-  "issues": [...],
-  "safety_warning": null,
-  "missing_slots": []
-}
+Return safe user message:
+"Something went wrong while analyzing your document. Please try again."
 
-Frontend must never see raw scanner JSON.
+Do not crash service.
 
 ---
 
-# 10. LOGGING REQUIREMENTS
+# LOGGING REQUIREMENTS
 
 Log:
 - session_id
 - intent
 - slot status
-- downstream endpoint used
+- downstream endpoint
 - latency
 - success/failure
 
 Do NOT log:
-- full document contents
-- sensitive personal data
+- document contents
+- personal sensitive data
 
 ---
 
-# 11. ACCEPTANCE CRITERIA
+# ACCEPTANCE CRITERIA
 
 Feature complete when:
 
 1. User asks risk question
-2. Agent asks for deed if missing
+2. Agent requests deed if missing
 3. User uploads deed
 4. Agent calls scanner
-5. Agent returns normalized structured response
+5. Agent normalizes response
 6. Risk level correctly computed
-7. No modification to external services
+7. Structured response returned
+8. No modification to external services
+9. No LLM usage
 
 ---
 
@@ -355,14 +431,15 @@ Feature complete when:
 
 You are implementing a deterministic orchestration layer.
 
-You are NOT building an AI reasoning engine.
-
-You are NOT modifying scanner logic.
-
-You are NOT expanding scope.
+You are NOT:
+- Building AI reasoning
+- Calling LLMs
+- Modifying scanner logic
+- Expanding scope
 
 Only implement:
 - Session management
+- Rule-based intent detection
 - Slot filling
 - Downstream call
 - Normalization
@@ -370,4 +447,3 @@ Only implement:
 - Structured response
 
 Nothing else.
-
