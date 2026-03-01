@@ -1,0 +1,28 @@
+{
+  "principal_name": "David Whitmore",
+  "principal_address": "55 Wilshire Blvd, Los Angeles, CA 90012",
+  "agent_name": "Karen Whitmore",
+  "poa_type": "special",
+  "powers_granted": {
+    "A": true,
+    "B": true,
+    "C": true,
+    "D": false,
+    "E": true,
+    "F": true,
+    "G": false,
+    "H": false,
+    "I": true,
+    "J": false,
+    "K": false,
+    "L": false,
+    "M": false,
+    "N": false
+  },
+  "real_property_authorized": true,
+  "expiration_date": null,
+  "special_instructions": null,
+  "springing_clause": false,
+  "property_address": "123 Main St, Los Angeles, CA 90012",
+  "is_notarized": true
+}

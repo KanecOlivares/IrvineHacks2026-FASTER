@@ -1,0 +1,28 @@
+{
+  "principal_name": "John Seller",
+  "principal_address": "100 Sunset Blvd, Irvine, CA 92618",
+  "agent_name": "Jane Agent",
+  "poa_type": "statutory",
+  "powers_granted": {
+    "A": true,
+    "B": false,
+    "C": false,
+    "D": false,
+    "E": true,
+    "F": false,
+    "G": false,
+    "H": false,
+    "I": false,
+    "J": false,
+    "K": false,
+    "L": false,
+    "M": false,
+    "N": false
+  },
+  "real_property_authorized": true,
+  "expiration_date": null,
+  "special_instructions": null,
+  "springing_clause": false,
+  "property_address": null,
+  "is_notarized": true
+}

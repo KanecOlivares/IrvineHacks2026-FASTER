@@ -1,0 +1,28 @@
+{
+  "principal_name": "Richard Oakmont",
+  "principal_address": "888 Elm Blvd, Costa Mesa, CA 92627",
+  "agent_name": "Barbara Oakmont",
+  "poa_type": "statutory",
+  "powers_granted": {
+    "A": true,
+    "B": false,
+    "C": false,
+    "D": false,
+    "E": true,
+    "F": false,
+    "G": false,
+    "H": false,
+    "I": false,
+    "J": false,
+    "K": false,
+    "L": false,
+    "M": false,
+    "N": false
+  },
+  "real_property_authorized": true,
+  "expiration_date": null,
+  "special_instructions": null,
+  "springing_clause": false,
+  "property_address": null,
+  "is_notarized": true
+}
