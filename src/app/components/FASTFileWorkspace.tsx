@@ -1,0 +1,508 @@
+import eagleLogo from 'figma:asset/dcb628701dcf35b1bee40f33124215e7487dba09.png'
+import { useState, useRef, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { 
+  Upload, 
+  FileText, 
+  CheckCircle, 
+  ChevronDown, 
+  ChevronRight,
+  MoreHorizontal,
+  Play,
+  Menu,
+  AlertCircle,
+  AlertTriangle,
+  Sparkles,
+  XCircle,
+  MessageCircle,
+  Send,
+  X,
+  Zap,
+  Shield,
+  HelpCircle,
+  Lock,
+  Loader2,
+  Database,
+  Layers,
+  SendHorizontal,
+  Building2,
+  Clock,
+  ThumbsUp,
+  FileCheck,
+  PartyPopper,
+  Mail,
+  ArrowLeft
+} from 'lucide-react';
+
+interface FASTFileWorkspaceProps {
+  onBackToHome?: () => void;
+  onNavigateHomeSection?: (sectionId: string) => void;
+}
+
+type DocId = 'uploaded_poa' | 'database_deed' | null;
+type WorkspaceView = 'workspace' | 'submitted' | 'approved' | 'finished';
+
+interface ValidationData {
+  status: 'PASS' | 'FAIL' | 'WARNING';
+  message: string;
+  error_type?: string;
+}
+
+interface Transaction {
+  id: string;
+  scenario: string;
+  poaFileName: string;
+  poaFileUrl: string;
+  deedFileName: string;
+  deedFileUrl: string;
+  activeDoc: DocId;
+  validationResults: Record<string, ValidationData>;
+  isProcessing: boolean;
+}
+
+export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection }: FASTFileWorkspaceProps) {
+  const [sourceDocsExpanded, setSourceDocsExpanded] = useState(true);
+  const [closingDocsExpanded, setClosingDocsExpanded] = useState(true);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatMessage, setChatMessage] = useState('');
+  const [chatMessages, setChatMessages] = useState<{text: string, sender: 'user' | 'bot'}[]>([
+    { text: "Hi! I'm FAST Co-Pilot. How can I help you today?", sender: 'bot' }
+  ]);
+
+  const [view, setView] = useState<WorkspaceView>('workspace');
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [currentTxId, setCurrentTxId] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const currentTx = transactions.find(t => t.id === currentTxId);
+
+  // Auto-switch to POA on transaction change
+  useEffect(() => {
+    if (currentTxId) {
+      setTransactions(prev => prev.map(t => 
+        t.id === currentTxId ? { ...t, activeDoc: 'uploaded_poa' } : t
+      ));
+    }
+  }, [currentTxId]);
+
+  const createTransactionId = () => {
+    return 'TRX-' + Math.random().toString(36).substring(2, 11).toUpperCase();
+  };
+
+  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = event.target.files;
+    if (!files || files.length === 0) return;
+
+    const file = files[0];
+    const fileName = file.name;
+
+    const scenarioMatch = fileName.match(/(Scenario\d+)/i);
+    if (!scenarioMatch) {
+      alert("Please upload a file with a Scenario prefix (e.g., Scenario1_POA.pdf)");
+      return;
+    }
+
+    const scenario = scenarioMatch[0].toLowerCase();
+    const txId = createTransactionId();
+    
+    const newTx: Transaction = {
+      id: txId,
+      scenario: scenario,
+      poaFileName: fileName,
+      poaFileUrl: URL.createObjectURL(file),
+      deedFileName: `${scenarioMatch[0]}_GrantDeed.pdf`,
+      deedFileUrl: `/sample-data/sample_POA_DEEDS_PAIRS/${scenarioMatch[0]}_GrantDeed.pdf`,
+      activeDoc: 'uploaded_poa',
+      validationResults: {},
+      isProcessing: false
+    };
+
+    setTransactions(prev => [...prev, newTx]);
+    setCurrentTxId(txId);
+
+    try {
+      const response = await fetch(`/sample-data/POA_agent_cached_responses/${scenario}.json?t=${Date.now()}`);
+      if (response.ok) {
+        const rawData = await response.json();
+        let results: Record<string, ValidationData> = {};
+
+        if (rawData[fileName]) {
+          results = rawData;
+        } else {
+          results[fileName] = {
+            status: rawData.status === 'WARNING' ? 'FAIL' : rawData.status,
+            message: rawData.message,
+            error_type: rawData.error_type
+          };
+          results[newTx.deedFileName] = { status: 'PASS', message: 'Deed extracted successfully.' };
+        }
+
+        setTransactions(prev => prev.map(t => 
+          t.id === txId ? { ...t, validationResults: results } : t
+        ));
+      }
+    } catch (err) {
+      console.warn("Could not load validation JSON:", err);
+    }
+  };
+
+  const runSmartMerge = async () => {
+    if (!currentTx || !currentTxId) return;
+
+    setTransactions(prev => prev.map(t => t.id === currentTxId ? { ...t, isProcessing: true } : t));
+    await new Promise(resolve => setTimeout(resolve, 2000));
+
+    try {
+      const response = await fetch(`/sample-data/POA_agent_cached_responses/${currentTx.scenario}.json?t=${Date.now()}`);
+      if (response.ok) {
+        const rawData = await response.json();
+        let newResults: Record<string, ValidationData> = {};
+
+        if (rawData[currentTx.poaFileName]) {
+          newResults = rawData;
+        } else {
+          newResults[currentTx.poaFileName] = {
+            status: rawData.status === 'WARNING' ? 'FAIL' : rawData.status,
+            message: rawData.message,
+            error_type: rawData.error_type
+          };
+          newResults[currentTx.deedFileName] = { status: 'PASS', message: 'Deed extracted successfully.' };
+        }
+
+        setTransactions(prev => prev.map(t => 
+          t.id === currentTxId ? { ...t, isProcessing: false, validationResults: newResults } : t
+        ));
+      }
+    } catch (error) {
+      console.error("Smart Merge failed:", error);
+      setTransactions(prev => prev.map(t => t.id === currentTxId ? { ...t, isProcessing: false } : t));
+    }
+  };
+
+  const setActiveDoc = (id: DocId) => {
+    if (!currentTxId) return;
+    setTransactions(prev => prev.map(t => t.id === currentTxId ? { ...t, activeDoc: id } : t));
+  };
+
+  const finishTransaction = () => {
+    if (!currentTxId) return;
+    setTransactions(prev => prev.filter(t => t.id !== currentTxId));
+    setCurrentTxId(transactions.length > 1 ? transactions[0].id : null);
+    setView('workspace');
+  };
+
+  useEffect(() => {
+    return () => {
+      transactions.forEach(t => URL.revokeObjectURL(t.poaFileUrl));
+    };
+  }, [transactions]);
+
+  const currentResult = (currentTx && currentTx.activeDoc === 'uploaded_poa') 
+    ? currentTx.validationResults[currentTx.poaFileName] 
+    : null;
+
+  const allPassed = currentTx && 
+    currentTx.validationResults[currentTx.poaFileName]?.status === 'PASS' && 
+    currentTx.validationResults[currentTx.deedFileName]?.status === 'PASS';
+
+  if (view !== 'workspace') {
+    return (
+      <div className="min-h-screen bg-gray-50 flex flex-col font-sans text-gray-900">
+        <nav className="bg-white border-b border-gray-200 h-20 flex items-center px-6 justify-between">
+          <div className="flex items-center gap-3">
+            <img src={eagleLogo} alt="Logo" className="h-12 w-auto" />
+            <span className="text-2xl font-bold text-[#004B87] tracking-tight">FASTER</span>
+          </div>
+          {view !== 'finished' && (
+            <button onClick={() => setView('workspace')} className="text-sm font-bold text-gray-400 hover:text-[#004B87] transition-colors flex items-center gap-2">
+              <ArrowLeft size={16} /> Back to Workspace
+            </button>
+          )}
+        </nav>
+
+        <div className="flex-1 flex items-center justify-center p-6 text-gray-900">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="max-w-3xl w-full bg-white rounded-3xl shadow-2xl overflow-hidden border border-gray-100">
+            <div className={`p-12 text-center ${view === 'finished' ? 'bg-green-100' : (view === 'approved' ? 'bg-green-50' : 'bg-blue-50')}`}>
+              <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className={`w-24 h-24 rounded-full mx-auto flex items-center justify-center mb-8 text-white shadow-2xl ${view === 'finished' ? 'bg-green-600' : (view === 'approved' ? 'bg-green-500' : 'bg-[#004B87]')}`}>
+                {view === 'finished' ? <PartyPopper size={40} /> : (view === 'approved' ? <ThumbsUp size={40} /> : <Building2 size={40} />)}
+              </motion.div>
+              
+              <h2 className="text-3xl font-bold text-gray-900 mb-4 tracking-tight">
+                {view === 'submitted' && 'Deed Sent to Government'}
+                {view === 'approved' && 'Transaction Approved!'}
+                {view === 'finished' && 'Delivery Successful!'}
+              </h2>
+              
+              <p className="text-lg text-gray-600 leading-relaxed max-w-md mx-auto">
+                {view === 'submitted' && `The Grant Deed for ${currentTx?.id} has been securely transmitted to the relevant government department.`}
+                {view === 'approved' && 'Congratulations! Your Grant Deed has been officially approved and recorded by the government authority.'}
+                {view === 'finished' && 'Your documents have been securely delivered to the client. All files are now archived.'}
+              </p>
+            </div>
+
+            <div className="p-12 space-y-8">
+              {view === 'finished' ? (
+                <div className="bg-gray-50 rounded-2xl p-8 border border-gray-100 flex items-center gap-6">
+                  <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center text-blue-600 shadow-sm"><Mail size={28} /></div>
+                  <div className="text-left">
+                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Delivered To</p>
+                    <p className="font-bold text-lg text-gray-900">client.delivery@firstam.com</p>
+                    <p className="text-sm text-gray-500">Transaction Ref: {currentTx?.id}</p>
+                  </div>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-6">
+                  <div className="bg-gray-50 rounded-2xl p-6 border border-gray-100">
+                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Transaction ID</p>
+                    <p className="font-bold text-sm text-gray-900">{currentTx?.id}</p>
+                  </div>
+                  <div className="bg-gray-50 rounded-2xl p-6 border border-gray-100">
+                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Status</p>
+                    <p className="flex items-center gap-2 font-bold text-sm text-gray-900">
+                      {view === 'approved' ? <><div className="w-2 h-2 rounded-full bg-green-500"></div> Recorded</> : <><Clock size={14} className="text-amber-500" /> In Review</>}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              <div className="space-y-4">
+                {view === 'submitted' && (
+                  <button onClick={() => setView('approved')} className="w-full bg-[#004B87] hover:bg-[#003666] text-white py-5 rounded-2xl font-bold text-lg shadow-xl flex items-center justify-center gap-3 transition-all">Check Government Status <Clock size={20} /></button>
+                )}
+                {view === 'approved' && (
+                  <button onClick={() => setView('finished')} className="w-full bg-green-600 hover:bg-green-700 text-white py-5 rounded-2xl font-bold text-lg shadow-xl flex items-center justify-center gap-3 transition-all">Send Documents to Client <SendHorizontal size={20} /></button>
+                )}
+                {view === 'finished' && (
+                  <button onClick={finishTransaction} className="w-full bg-gray-900 hover:bg-black text-white py-5 rounded-2xl font-bold text-lg shadow-xl flex items-center justify-center gap-3 transition-all">Return to Workspace <ChevronRight size={20} /></button>
+                )}
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-100 flex flex-col font-sans text-gray-900">
+      <nav className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-100 shadow-sm text-gray-900">
+        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+          <button onClick={onBackToHome} className="flex items-center gap-3 hover:opacity-80 transition-opacity cursor-pointer text-left">
+            <img src={eagleLogo} alt="Logo" className="h-12 w-auto" />
+            <span className="text-2xl font-bold text-[#004B87] tracking-tight">FASTER</span>
+          </button>
+          <div className="hidden md:flex items-center gap-8">
+            <button onClick={onBackToHome} className="text-gray-600 font-semibold text-sm hover:text-[#004B87] transition-colors">Home</button>
+            <button className="text-[#0066CC] font-bold flex items-center gap-2 transition-colors relative">
+              <Zap size={16} fill="currentColor" /> Faster
+              <div className="absolute -bottom-1 left-0 right-0 h-0.5 bg-[#0066CC]"></div>
+            </button>
+            <button onClick={() => onNavigateHomeSection?.('mission')} className="text-gray-600 font-semibold text-sm hover:text-[#004B87] transition-colors">Mission</button>
+            <button onClick={() => onNavigateHomeSection?.('about')} className="text-gray-600 font-semibold text-sm hover:text-[#004B87] transition-colors">About Us</button>
+          </div>
+          <div className="flex items-center gap-4">
+            <button className="hidden lg:block px-5 py-2 text-[#004B87] font-semibold text-sm border-2 border-[#004B87] rounded-full hover:bg-blue-50 transition-all">Log In</button>
+            <button className="px-6 py-2 bg-[#004B87] text-white font-semibold text-sm rounded-full hover:bg-[#003666] shadow-lg shadow-blue-900/20 transition-all">Get Started</button>
+          </div>
+        </div>
+      </nav>
+
+      <motion.div initial={{ y: -10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="bg-[#F8FAFC] border-b border-gray-200 text-[#004B87] px-6 py-3 flex items-center justify-between text-gray-900">
+        <div className="flex items-center gap-6 text-sm font-semibold">
+          <div className="flex items-center gap-2">
+            <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+            <span>Workspace: 456 Oak St, Los Angeles, CA</span>
+          </div>
+          {transactions.length > 0 && (
+            <div className="flex items-center gap-2 border-l border-gray-200 pl-6">
+              <span className="text-[10px] text-gray-400 uppercase tracking-widest">Active Transactions:</span>
+              <div className="relative group text-gray-900">
+                <select value={currentTxId || ''} onChange={(e) => setCurrentTxId(e.target.value)} className="bg-white border border-gray-200 rounded px-3 py-1 pr-8 text-xs font-bold appearance-none cursor-pointer hover:border-[#004B87] transition-colors outline-none text-[#004B87]">
+                  {transactions.map(t => (<option key={t.id} value={t.id}>{t.id} ({t.scenario.toUpperCase()})</option>))}
+                </select>
+                <ChevronDown size={12} className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none opacity-50" />
+              </div>
+            </div>
+          )}
+        </div>
+        <div className="flex items-center gap-4">
+          {currentTx?.isProcessing && (
+            <div className="flex items-center gap-2 text-[10px] text-blue-600 font-bold uppercase tracking-widest"><Loader2 size={12} className="animate-spin" /> AI Analyzing Relationships...</div>
+          )}
+          <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400 border border-gray-200 px-2 py-0.5 rounded">Node: 04</div>
+        </div>
+      </motion.div>
+
+      <div className="flex-1 grid grid-cols-[300px_1fr_340px] gap-0 overflow-hidden text-gray-900">
+        <motion.div initial={{ x: -20, opacity: 0 }} animate={{ x: 0, opacity: 1 }} className="bg-white border-r border-gray-300 p-5 overflow-y-auto">
+          <div className="mb-8">
+            <h2 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4 font-sans">Ingestion</h2>
+            <input type="file" ref={fileInputRef} className="hidden" accept=".pdf" onChange={handleFileUpload} />
+            <motion.div whileHover={{ scale: 1.02 }} onClick={() => fileInputRef.current?.click()} className="border-2 border-dashed border-gray-200 rounded-xl p-6 text-center bg-gray-50 hover:bg-blue-50 cursor-pointer transition-all">
+              <Upload className="mx-auto mb-3 text-gray-400" size={32} />
+              <p className="text-sm text-gray-600 font-semibold">Upload POA PDF</p>
+              <p className="text-[10px] text-gray-400 mt-1 uppercase">Scenario Prefix Required</p>
+            </motion.div>
+          </div>
+
+          {currentTx && (
+            <div className="space-y-8 font-sans">
+              <div>
+                <button onClick={() => setSourceDocsExpanded(!sourceDocsExpanded)} className="flex items-center justify-between w-full text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-4 hover:text-[#004B87]">
+                  <span>Source Documents</span>
+                  <ChevronDown size={14} className={`transition-transform ${sourceDocsExpanded ? '' : '-rotate-90'}`} />
+                </button>
+                <AnimatePresence>
+                  {sourceDocsExpanded && (
+                    <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="space-y-2 overflow-hidden">
+                      <div onClick={() => setActiveDoc('uploaded_poa')} className={`group flex items-center justify-between p-2 rounded-lg cursor-pointer transition-all ${currentTx.activeDoc === 'uploaded_poa' ? 'bg-blue-50 text-blue-700 font-bold' : 'hover:bg-gray-50 text-gray-600 font-medium'}`}>
+                        <div className="flex items-center gap-2 text-sm overflow-hidden">
+                          <FileText size={14} className={currentTx.activeDoc === 'uploaded_poa' ? 'text-blue-600' : 'text-gray-400'} />
+                          <span className="truncate">{currentTx.poaFileName}</span>
+                        </div>
+                        {currentTx.validationResults[currentTx.poaFileName] && (
+                          <div className="flex-shrink-0 ml-2">
+                            {currentTx.validationResults[currentTx.poaFileName].status === 'PASS' ? <CheckCircle size={14} className="text-green-600" /> : <XCircle size={14} className="text-red-600" />}
+                          </div>
+                        )}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              <div>
+                <button onClick={() => setClosingDocsExpanded(!closingDocsExpanded)} className="flex items-center justify-between w-full text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-4 hover:text-[#004B87]">
+                  <span>Closing Package</span>
+                  <ChevronDown size={14} className={`transition-transform ${closingDocsExpanded ? '' : '-rotate-90'}`} />
+                </button>
+                <AnimatePresence>
+                  {closingDocsExpanded && (
+                    <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="space-y-2 overflow-hidden text-gray-900">
+                      <div onClick={() => setActiveDoc('database_deed')} className={`group flex items-center justify-between p-2 rounded-lg cursor-pointer transition-all ${currentTx.activeDoc === 'database_deed' ? 'bg-blue-50 text-blue-700 font-bold' : 'hover:bg-gray-50 text-gray-600 font-medium'}`}>
+                        <div className="flex items-center gap-2 text-sm overflow-hidden">
+                          <Database size={14} className={currentTx.activeDoc === 'database_deed' ? 'text-blue-600' : 'text-gray-400'} />
+                          <span className="truncate">{currentTx.deedFileName}</span>
+                        </div>
+                        {currentTx.validationResults[currentTx.deedFileName] && (
+                          <div className="flex-shrink-0 ml-2">
+                            {currentTx.validationResults[currentTx.deedFileName].status === 'PASS' ? <CheckCircle size={14} className="text-green-600" /> : <XCircle size={14} className="text-red-600" />}
+                          </div>
+                        )}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </div>
+          )}
+        </motion.div>
+
+        <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.4, delay: 0.3 }} className="bg-gray-100 p-8 overflow-y-auto flex flex-col">
+          <motion.div key={`${currentTxId}-${currentTx?.activeDoc}`} initial={{ opacity: 0, scale: 0.99 }} animate={{ opacity: 1, scale: 1 }} className="bg-white rounded-lg shadow-xl flex-1 max-w-5xl mx-auto w-full flex flex-col overflow-hidden border border-gray-200">
+            <div className="bg-gray-800 text-white px-5 py-3 flex items-center justify-between text-xs font-bold uppercase tracking-widest font-sans">
+              <div className="flex items-center gap-3">
+                <FileText size={16} className="text-blue-400" />
+                <span>{currentTx?.activeDoc === 'uploaded_poa' ? currentTx.poaFileName : currentTx?.deedFileName || 'Document Viewer'}</span>
+              </div>
+              <div className="flex items-center gap-4 text-gray-100">
+                <div className="bg-gray-700 px-3 py-1 rounded text-[10px]">SECURE PREVIEW</div>
+                <MoreHorizontal size={18} className="cursor-pointer hover:text-blue-400 opacity-50" />
+              </div>
+            </div>
+
+            <div className="flex-1 bg-gray-200 relative">
+              {currentTx?.activeDoc === 'uploaded_poa' ? (
+                <iframe src={currentTx.poaFileUrl} className="w-full h-full border-none" title="POA Viewer" />
+              ) : currentTx?.activeDoc === 'database_deed' ? (
+                <iframe src={currentTx.deedFileUrl} className="w-full h-full border-none" title="Deed Viewer" />
+              ) : (
+                <div className="flex flex-col items-center justify-center h-full text-gray-400 bg-gray-50 font-sans">
+                  <FileText size={100} className="mb-6 opacity-5" />
+                  <p className="font-bold uppercase tracking-[0.3em] text-gray-300">Select a document</p>
+                </div>
+              )}
+            </div>
+          </motion.div>
+
+          <div className="mt-8 flex justify-center gap-4">
+            <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={runSmartMerge} className="bg-[#004B87] hover:bg-[#003666] text-white px-12 py-4 rounded-full font-bold flex items-center justify-center gap-3 shadow-2xl transition-all disabled:opacity-50 font-sans" disabled={!currentTx || currentTx.isProcessing}>
+              {currentTx?.isProcessing ? <Loader2 size={20} className="animate-spin" /> : <Sparkles size={20} />} Smart Merge & Validate
+            </motion.button>
+            {allPassed && (
+              <motion.button initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} onClick={() => setView('submitted')} className="bg-green-600 hover:bg-green-700 text-white px-12 py-4 rounded-full font-bold flex items-center justify-center gap-3 shadow-2xl transition-all font-sans">
+                <FileCheck size={20} /> Complete Task
+              </motion.button>
+            )}
+          </div>
+        </motion.div>
+
+        <motion.div initial={{ x: 20, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.4 }} className="bg-white border-l border-gray-300 p-6 overflow-y-auto text-gray-900">
+          <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-[#004B87] mb-8 font-sans">
+            <div className="w-2 h-2 rounded-full bg-blue-500 animate-ping"></div> Compliance Monitor
+          </div>
+
+          <AnimatePresence mode="wait">
+            {currentResult ? (
+              <motion.div key={currentTx?.id} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className={`rounded-2xl border p-6 shadow-sm font-sans ${currentResult.status === 'PASS' ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'}`}>
+                <div className="flex flex-col text-gray-900">
+                  <div className="flex items-start gap-4">
+                    {currentResult.status === 'PASS' ? <CheckCircle size={24} className="text-green-600 mt-0.5" /> : <AlertCircle size={24} className="text-red-600 mt-0.5" />}
+                    <div className="flex-1">
+                      <h3 className={`font-bold text-sm mb-2 ${currentResult.status === 'PASS' ? 'text-green-900' : 'text-red-900'}`}>{currentResult.status === 'PASS' ? 'Audit Passed' : 'Compliance Failure'}</h3>
+                      <p className={`text-[13px] leading-relaxed font-medium ${currentResult.status === 'PASS' ? 'text-green-800' : 'text-red-800'}`}>{currentResult.message}</p>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            ) : (
+              <div className="flex flex-col items-center justify-center py-20 text-center opacity-30 px-4 font-sans">
+                <Shield size={64} className="mb-6 text-gray-300" />
+                <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400 leading-relaxed">{currentTx ? 'Select document to view results' : 'Waiting for ingestion...'}</p>
+              </div>
+            )}
+          </AnimatePresence>
+        </motion.div>
+      </div>
+
+      <footer className="bg-white border-t border-gray-200 px-6 py-4 flex items-center justify-between text-[11px] font-bold text-gray-400 uppercase tracking-wider font-sans">
+        <div className="flex items-center gap-8">
+          <div className="flex items-center gap-2"><Lock size={12} className="text-gray-300" /> Secure Protocol</div>
+          <div className="flex items-center gap-2"><Shield size={12} className="text-gray-300" /> Compliance Active</div>
+        </div>
+        <div className="flex items-center gap-8">
+          <div className="flex items-center gap-2"><div className="w-1.5 h-1.5 rounded-full bg-green-500"></div> System Live</div>
+          <span>© {new Date().getFullYear()} FASTER Tech</span>
+        </div>
+      </footer>
+
+      <motion.button onClick={() => setChatOpen(!chatOpen)} initial={{ scale: 0 }} animate={{ scale: 1 }} whileHover={{ scale: 1.1 }} className="fixed bottom-6 right-6 w-16 h-16 bg-[#004B87] text-white rounded-full shadow-2xl flex items-center justify-center z-50 border-4 border-white">
+        {chatOpen ? <X size={24} /> : <MessageCircle size={24} />}
+      </motion.button>
+
+      <AnimatePresence>
+        {chatOpen && (
+          <motion.div initial={{ opacity: 0, y: 20, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 20, scale: 0.9 }} className="fixed bottom-28 right-6 w-96 h-[500px] bg-white rounded-2xl shadow-2xl z-50 flex flex-col overflow-hidden border border-gray-100 font-sans text-gray-900">
+            <div className="bg-[#004B87] text-white px-5 py-4 flex items-center justify-between text-gray-100">
+              <h3 className="font-bold text-sm tracking-wide uppercase">FAST Co-Pilot</h3>
+              <X size={18} className="cursor-pointer opacity-70 hover:opacity-100" onClick={() => setChatOpen(false)} />
+            </div>
+            <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-gray-50 text-gray-900">
+              {chatMessages.map((msg, index) => (
+                <div key={index} className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
+                  <div className={`max-w-[80%] px-4 py-3 rounded-2xl text-sm font-medium shadow-sm ${msg.sender === 'user' ? 'bg-[#004B87] text-white' : 'bg-white text-gray-800'}`}>{msg.text}</div>
+                </div>
+              ))}
+            </div>
+            <div className="p-4 bg-white border-t border-gray-100 text-gray-900">
+              <form onSubmit={(e) => { e.preventDefault(); if (chatMessage.trim()) { setChatMessages([...chatMessages, { text: chatMessage, sender: 'user' }]); setChatMessage(''); } }} className="flex gap-2">
+                <input type="text" value={chatMessage} onChange={(e) => setChatMessage(e.target.value)} placeholder="Type your message..." className="flex-1 px-4 py-2 bg-gray-100 border-none rounded-xl focus:ring-2 focus:ring-[#004B87] text-sm text-gray-900" />
+                <button type="submit" className="bg-[#004B87] text-white p-2 rounded-xl hover:bg-[#003666] transition-all"><Send size={18} /></button>
+              </form>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
