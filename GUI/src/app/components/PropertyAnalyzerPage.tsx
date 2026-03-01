@@ -50,6 +50,9 @@ interface PropertyAnalyzerPageProps {
   onNavigateToFaster?: () => void;
   onNavigateHomeSection?: (sectionId: string) => void;
   onNavigateToAboutUs?: () => void;
+  onNavigateToAuth?: () => void;
+  onLogout?: () => void;
+  userEmail?: string | null;
   initialFile?: File;
   initialResult?: AnalysisResult;
   initialAddress?: string;
@@ -205,8 +208,20 @@ function RiskCard({ comment, index }: { comment: FlaggedComment; index: number }
 
 // ─── Main Component ──────────────────────────────────────────────────────────
 
-export function PropertyAnalyzerPage({ onBack, onNavigateToFaster, onNavigateHomeSection, onNavigateToAboutUs, initialFile, initialResult, initialAddress }: PropertyAnalyzerPageProps) {
+export function PropertyAnalyzerPage({ 
+  onBack, 
+  onNavigateToFaster, 
+  onNavigateHomeSection, 
+  onNavigateToAboutUs, 
+  onNavigateToAuth,
+  onLogout,
+  userEmail,
+  initialFile, 
+  initialResult, 
+  initialAddress 
+}: PropertyAnalyzerPageProps) {
   const [step, setStep] = useState<'upload' | 'analyzing' | 'results'>('upload');
+  const isFirstAm = userEmail && (userEmail.endsWith('@firstam.com') || userEmail.endsWith('@firstamerican.com'));
   const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [extracting, setExtracting] = useState(false);
@@ -399,8 +414,12 @@ export function PropertyAnalyzerPage({ onBack, onNavigateToFaster, onNavigateHom
         </button>
         <div className="hidden md:flex items-center gap-8">
           <button onClick={onBack} className="text-gray-600 font-semibold text-sm hover:text-[#004B87] transition-colors">Home</button>
-          <button onClick={onNavigateToFaster} className="text-gray-600 font-semibold text-sm flex items-center gap-2 hover:text-[#004B87] transition-colors">
-            <Zap size={16} fill="currentColor" /> Faster
+          <button 
+            onClick={onNavigateToFaster}
+            disabled={!isFirstAm}
+            className={`font-semibold text-sm flex items-center gap-2 transition-colors ${isFirstAm ? 'text-gray-600 hover:text-[#004B87]' : 'text-gray-300 cursor-not-allowed'}`}
+          >
+            <Zap size={16} fill={!isFirstAm ? "#D1D5DB" : "currentColor"} /> Faster
           </button>
           <button className="text-[#0066CC] font-bold flex items-center gap-2 transition-colors relative">
             <Search size={16} /> Analyzer
@@ -410,8 +429,19 @@ export function PropertyAnalyzerPage({ onBack, onNavigateToFaster, onNavigateHom
           <button onClick={onNavigateToAboutUs} className="text-gray-600 font-semibold text-sm hover:text-[#004B87] transition-colors">About Us</button>
         </div>
         <div className="flex items-center gap-4">
-          <button className="hidden lg:block px-5 py-2 text-[#004B87] font-semibold text-sm border-2 border-[#004B87] rounded-full hover:bg-blue-50 transition-all">Log In</button>
-          <button className="px-6 py-2 bg-[#004B87] text-white font-semibold text-sm rounded-full hover:bg-[#003666] shadow-lg shadow-blue-900/20 transition-all">Get Started</button>
+          {userEmail ? (
+            <div className="flex items-center gap-4">
+              <button onClick={onLogout} className="px-5 py-2 text-[#004B87] font-semibold text-sm border-2 border-[#004B87] rounded-full hover:bg-blue-50 transition-all">Log Out</button>
+              <div title={userEmail} className="w-10 h-10 rounded-full bg-[#004B87] text-white flex items-center justify-center font-bold text-sm shadow-lg border-2 border-white">
+                {userEmail[0].toUpperCase()}
+              </div>
+            </div>
+          ) : (
+            <>
+              <button onClick={onNavigateToAuth} className="hidden lg:block px-5 py-2 text-[#004B87] font-semibold text-sm border-2 border-[#004B87] rounded-full hover:bg-blue-50 transition-all">Log In</button>
+              <button onClick={onNavigateToAuth} className="px-6 py-2 bg-[#004B87] text-white font-semibold text-sm rounded-full hover:bg-[#003666] shadow-lg shadow-blue-900/20 transition-all">Get Started</button>
+            </>
+          )}
         </div>
       </div>
     </nav>

@@ -63,12 +63,17 @@ interface AboutUsPageProps {
   onNavigateToFaster?: () => void;
   onNavigateToAnalyzer?: () => void;
   onNavigateHomeSection?: (sectionId: string) => void;
+  onNavigateToAuth?: () => void;
+  onLogout?: () => void;
+  userEmail?: string | null;
 }
 
-export function AboutUsPage({ onBack, onNavigateToFaster, onNavigateToAnalyzer, onNavigateHomeSection }: AboutUsPageProps) {
+export function AboutUsPage({ onBack, onNavigateToFaster, onNavigateToAnalyzer, onNavigateHomeSection, onNavigateToAuth, onLogout, userEmail }: AboutUsPageProps) {
+  const isFirstAm = userEmail && (userEmail.endsWith('@firstam.com') || userEmail.endsWith('@firstamerican.com'));
+
   return (
     <div className="min-h-screen bg-white text-gray-900 font-sans">
-      {/* Navigation - Restored Full Header */}
+      {/* Navigation - Aligned with HomePage */}
       <nav className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-100 shadow-sm">
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           <button 
@@ -81,23 +86,30 @@ export function AboutUsPage({ onBack, onNavigateToFaster, onNavigateToAnalyzer, 
           
           <div className="hidden md:flex items-center gap-8">
             <button
-              onClick={onBack}
+              onClick={() => onNavigateHomeSection?.('solutions')}
               className="text-gray-600 font-semibold text-sm hover:text-[#004B87] transition-colors"
             >
-              Home
+              Solutions
             </button>
-            <button
-              onClick={onNavigateToFaster}
-              className="text-gray-600 font-semibold text-sm flex items-center gap-2 hover:text-[#004B87] transition-colors"
-            >
-              <Zap size={16} fill="currentColor" />
-              Faster
-            </button>
+            <div className="relative group/tooltip">
+              <button
+                onClick={onNavigateToFaster}
+                disabled={!isFirstAm}
+                className={`font-semibold text-sm flex items-center gap-2 transition-colors ${isFirstAm ? 'text-gray-600 hover:text-[#004B87]' : 'text-gray-300 cursor-not-allowed'}`}
+              >
+                <Zap size={16} fill={!isFirstAm ? "#D1D5DB" : "currentColor"} />
+                Faster
+              </button>
+              {!isFirstAm && (
+                <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 w-48 p-2 bg-gray-800 text-white text-[10px] rounded-lg opacity-0 group-hover/tooltip:opacity-100 transition-opacity pointer-events-none text-center shadow-xl z-[60]">
+                  Access restricted to First American employees (@firstam.com)
+                </div>
+              )}
+            </div>
             <button
               onClick={onNavigateToAnalyzer}
-              className="text-gray-600 font-semibold text-sm flex items-center gap-2 hover:text-[#004B87] transition-colors"
+              className="text-gray-600 font-semibold text-sm hover:text-[#004B87] transition-colors"
             >
-              <Search size={16} />
               Analyzer
             </button>
             <button
@@ -107,7 +119,7 @@ export function AboutUsPage({ onBack, onNavigateToFaster, onNavigateToAnalyzer, 
               Mission
             </button>
             <button
-              className="text-[#0066CC] font-semibold text-sm flex items-center gap-2 transition-colors relative"
+              className="text-[#0066CC] font-semibold text-sm hover:text-[#004B87] transition-colors relative"
             >
               About Us
               <div className="absolute -bottom-1 left-0 right-0 h-0.5 bg-[#0066CC]"></div>
@@ -115,15 +127,37 @@ export function AboutUsPage({ onBack, onNavigateToFaster, onNavigateToAnalyzer, 
           </div>
 
           <div className="flex items-center gap-4">
-            <button className="hidden lg:block px-5 py-2 text-[#004B87] font-semibold text-sm border-2 border-[#004B87] rounded-full hover:bg-blue-50 transition-all">
-              Log In
-            </button>
-            <button 
-              onClick={onNavigateToFaster}
-              className="px-6 py-2 bg-[#004B87] text-white font-semibold text-sm rounded-full hover:bg-[#003666] shadow-lg shadow-blue-900/20 transition-all"
-            >
-              Get Started
-            </button>
+            {userEmail ? (
+              <div className="flex items-center gap-4">
+                <button 
+                  onClick={onLogout}
+                  className="px-5 py-2 text-[#004B87] font-semibold text-sm border-2 border-[#004B87] rounded-full hover:bg-blue-50 transition-all"
+                >
+                  Log Out
+                </button>
+                <div 
+                  title={userEmail}
+                  className="w-10 h-10 rounded-full bg-[#004B87] text-white flex items-center justify-center font-bold text-sm shadow-lg border-2 border-white"
+                >
+                  {userEmail[0].toUpperCase()}
+                </div>
+              </div>
+            ) : (
+              <>
+                <button 
+                  onClick={onNavigateToAuth}
+                  className="hidden lg:block px-5 py-2 text-[#004B87] font-semibold text-sm border-2 border-[#004B87] rounded-full hover:bg-blue-50 transition-all"
+                >
+                  Log In
+                </button>
+                <button 
+                  onClick={onNavigateToAuth}
+                  className="px-6 py-2 bg-[#004B87] text-white font-semibold text-sm rounded-full hover:bg-[#003666] shadow-lg shadow-blue-900/20 transition-all"
+                >
+                  Get Started
+                </button>
+              </>
+            )}
           </div>
         </div>
       </nav>
@@ -140,14 +174,7 @@ export function AboutUsPage({ onBack, onNavigateToFaster, onNavigateToAnalyzer, 
             >
 
             </motion.div>
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="relative"
-            >
 
-            </motion.div>
           </div>
         </div>
       </section>

@@ -39,6 +39,7 @@ import {
   Mail,
   Search
 } from 'lucide-react';
+import { getWorkspace, saveWorkspace } from '../utils/db';
 
 const ANALYZER_API = 'http://localhost:8000';
 const SUPPORT_API = 'http://localhost:8010';
@@ -48,6 +49,9 @@ interface FASTFileWorkspaceProps {
   onNavigateHomeSection?: (sectionId: string) => void;
   onNavigateToAnalyzer?: (file?: File, result?: any, address?: string) => void;
   onNavigateToAboutUs?: () => void;
+  onNavigateToAuth?: () => void;
+  onLogout?: () => void;
+  userEmail?: string | null;
 }
 
 type DocId = 'uploaded_poa' | 'database_deed' | null;
@@ -137,7 +141,8 @@ function ScoreGauge({ score }: { score: number }) {
   );
 }
 
-export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavigateToAnalyzer, onNavigateToAboutUs }: FASTFileWorkspaceProps) {
+export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavigateToAnalyzer, onNavigateToAboutUs, onNavigateToAuth, onLogout, userEmail }: FASTFileWorkspaceProps) {
+  const isFirstAm = userEmail && (userEmail.endsWith('@firstam.com') || userEmail.endsWith('@firstamerican.com'));
   const [sourceDocsExpanded, setSourceDocsExpanded] = useState(true);
   const [closingDocsExpanded, setClosingDocsExpanded] = useState(true);
   const [chatOpen, setChatOpen] = useState(false);
@@ -152,9 +157,41 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavig
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [currentTxId, setCurrentTxId] = useState<string | null>(null);
   const [globalLoading, setGlobalLoading] = useState(false);
+  const [workspaceLoaded, setWorkspaceLoaded] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const currentTx = transactions.find(t => t.id === currentTxId);
+
+  // Load workspace from IndexedDB
+  useEffect(() => {
+    if (userEmail && !workspaceLoaded) {
+      const loadData = async () => {
+        const saved = await getWorkspace(userEmail);
+        if (saved && saved.transactions && saved.transactions.length > 0) {
+          // Re-create object URLs for Files
+          const restored = saved.transactions.map((t: any) => ({
+            ...t,
+            poaFileUrl: t.originalFile ? URL.createObjectURL(t.originalFile) : t.poaFileUrl
+          }));
+          setTransactions(restored);
+          setCurrentTxId(restored[0].id);
+        }
+        setWorkspaceLoaded(true);
+      };
+      loadData();
+    }
+  }, [userEmail, workspaceLoaded]);
+
+  // Save workspace to IndexedDB
+  useEffect(() => {
+    if (userEmail && workspaceLoaded) {
+      saveWorkspace({
+        email: userEmail,
+        transactions: transactions,
+        updatedAt: Date.now()
+      });
+    }
+  }, [transactions, userEmail, workspaceLoaded]);
 
   useEffect(() => {
     if (currentTxId) {
@@ -580,10 +617,17 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavig
           </button>
           <div className="hidden md:flex items-center gap-8">
             <button onClick={onBackToHome} className="text-gray-600 font-semibold text-sm hover:text-[#004B87] transition-colors">Home</button>
-            <button className="text-[#0066CC] font-bold flex items-center gap-2 transition-colors relative">
-              <Zap size={16} fill="currentColor" /> Faster
-              <div className="absolute -bottom-1 left-0 right-0 h-0.5 bg-[#0066CC]"></div>
-            </button>
+            <div className="relative group/tooltip">
+              <button className="text-[#0066CC] font-bold flex items-center gap-2 transition-colors relative">
+                <Zap size={16} fill="currentColor" /> Faster
+                <div className="absolute -bottom-1 left-0 right-0 h-0.5 bg-[#0066CC]"></div>
+              </button>
+              {!isFirstAm && (
+                <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 w-48 p-2 bg-gray-800 text-white text-[10px] rounded-lg opacity-0 group-hover/tooltip:opacity-100 transition-opacity pointer-events-none text-center shadow-xl z-[60]">
+                  Access restricted to First American employees (@firstam.com)
+                </div>
+              )}
+            </div>
             <button onClick={() => onNavigateToAnalyzer?.()} className="text-gray-600 font-semibold text-sm flex items-center gap-2 hover:text-[#004B87] transition-colors">
               <Search size={16} /> Analyzer
             </button>
@@ -591,8 +635,19 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavig
             <button onClick={onNavigateToAboutUs} className="text-gray-600 font-semibold text-sm hover:text-[#004B87] transition-colors">About Us</button>
           </div>
           <div className="flex items-center gap-4">
-            <button className="hidden lg:block px-5 py-2 text-[#004B87] font-semibold text-sm border-2 border-[#004B87] rounded-full hover:bg-blue-50 transition-all">Log In</button>
-            <button className="px-6 py-2 bg-[#004B87] text-white font-semibold text-sm rounded-full hover:bg-[#003666] shadow-lg shadow-blue-900/20 transition-all">Get Started</button>
+            {userEmail ? (
+              <div className="flex items-center gap-4">
+                <button onClick={onLogout} className="px-5 py-2 text-[#004B87] font-semibold text-sm border-2 border-[#004B87] rounded-full hover:bg-blue-50 transition-all">Log Out</button>
+                <div title={userEmail} className="w-10 h-10 rounded-full bg-[#004B87] text-white flex items-center justify-center font-bold text-sm shadow-lg border-2 border-white">
+                  {userEmail[0].toUpperCase()}
+                </div>
+              </div>
+            ) : (
+              <>
+                <button onClick={onNavigateToAuth} className="hidden lg:block px-5 py-2 text-[#004B87] font-semibold text-sm border-2 border-[#004B87] rounded-full hover:bg-blue-50 transition-all">Log In</button>
+                <button onClick={onNavigateToAuth} className="px-6 py-2 bg-[#004B87] text-white font-semibold text-sm rounded-full hover:bg-[#003666] shadow-lg shadow-blue-900/20 transition-all">Get Started</button>
+              </>
+            )}
           </div>
         </div>
       </nav>

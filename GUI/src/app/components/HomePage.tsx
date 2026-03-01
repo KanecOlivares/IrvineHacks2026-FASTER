@@ -25,10 +25,15 @@ interface HomePageProps {
   onNavigateToFaster: () => void;
   onNavigateToAnalyzer?: () => void;
   onNavigateToAboutUs?: () => void;
+  onNavigateToAuth?: () => void;
+  onLogout?: () => void;
+  userEmail?: string | null;
   scrollToSection?: string | null;
 }
 
-export function HomePage({ onNavigateToFaster, onNavigateToAnalyzer, onNavigateToAboutUs, scrollToSection }: HomePageProps) {
+export function HomePage({ onNavigateToFaster, onNavigateToAnalyzer, onNavigateToAboutUs, onNavigateToAuth, onLogout, userEmail, scrollToSection }: HomePageProps) {
+  const isFirstAm = userEmail && (userEmail.endsWith('@firstam.com') || userEmail.endsWith('@firstamerican.com'));
+
   useEffect(() => {
     if (scrollToSection) {
       const element = document.getElementById(scrollToSection);
@@ -63,13 +68,21 @@ export function HomePage({ onNavigateToFaster, onNavigateToAnalyzer, onNavigateT
               Home
               <div className="absolute -bottom-1 left-0 right-0 h-0.5 bg-[#0066CC]"></div>
             </button>
-            <button
-              onClick={onNavigateToFaster}
-              className="text-gray-600 font-semibold text-sm flex items-center gap-2 hover:text-[#004B87] transition-colors"
-            >
-              <Zap size={16} fill="currentColor" />
-              Faster
-            </button>
+            <div className="relative group/tooltip">
+              <button
+                onClick={onNavigateToFaster}
+                disabled={!isFirstAm}
+                className={`font-semibold text-sm flex items-center gap-2 transition-colors ${isFirstAm ? 'text-gray-600 hover:text-[#004B87]' : 'text-gray-300 cursor-not-allowed'}`}
+              >
+                <Zap size={16} fill={!isFirstAm ? "#D1D5DB" : "currentColor"} />
+                Faster
+              </button>
+              {!isFirstAm && (
+                <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 w-48 p-2 bg-gray-800 text-white text-[10px] rounded-lg opacity-0 group-hover/tooltip:opacity-100 transition-opacity pointer-events-none text-center shadow-xl z-[60]">
+                  Access restricted to First American employees (@firstam.com)
+                </div>
+              )}
+            </div>
             <button
               onClick={onNavigateToAnalyzer}
               className="text-gray-600 font-semibold text-sm flex items-center gap-2 hover:text-[#004B87] transition-colors"
@@ -92,15 +105,37 @@ export function HomePage({ onNavigateToFaster, onNavigateToAnalyzer, onNavigateT
           </div>
 
           <div className="flex items-center gap-4">
-            <button className="hidden lg:block px-5 py-2 text-[#004B87] font-semibold text-sm border-2 border-[#004B87] rounded-full hover:bg-blue-50 transition-all">
-              Log In
-            </button>
-            <button 
-              onClick={onNavigateToFaster}
-              className="px-6 py-2 bg-[#004B87] text-white font-semibold text-sm rounded-full hover:bg-[#003666] shadow-lg shadow-blue-900/20 transition-all"
-            >
-              Get Started
-            </button>
+            {userEmail ? (
+              <div className="flex items-center gap-4">
+                <button 
+                  onClick={onLogout}
+                  className="px-5 py-2 text-[#004B87] font-semibold text-sm border-2 border-[#004B87] rounded-full hover:bg-blue-50 transition-all"
+                >
+                  Log Out
+                </button>
+                <div 
+                  title={userEmail}
+                  className="w-10 h-10 rounded-full bg-[#004B87] text-white flex items-center justify-center font-bold text-sm shadow-lg border-2 border-white"
+                >
+                  {userEmail[0].toUpperCase()}
+                </div>
+              </div>
+            ) : (
+              <>
+                <button 
+                  onClick={onNavigateToAuth}
+                  className="hidden lg:block px-5 py-2 text-[#004B87] font-semibold text-sm border-2 border-[#004B87] rounded-full hover:bg-blue-50 transition-all"
+                >
+                  Log In
+                </button>
+                <button 
+                  onClick={onNavigateToAuth}
+                  className="px-6 py-2 bg-[#004B87] text-white font-semibold text-sm rounded-full hover:bg-[#003666] shadow-lg shadow-blue-900/20 transition-all"
+                >
+                  Get Started
+                </button>
+              </>
+            )}
           </div>
         </div>
       </nav>
@@ -125,12 +160,20 @@ export function HomePage({ onNavigateToFaster, onNavigateToAnalyzer, onNavigateT
               FASTer delivers a safe, intuitive, and AI-accelerated user experience designed specifically for the complexities of modern real estate transactions.
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
-              <button
-                onClick={onNavigateToFaster}
-                className="px-8 py-4 bg-[#004B87] text-white font-bold rounded-lg text-lg hover:bg-[#003666] flex items-center justify-center gap-2 transition-all shadow-xl shadow-blue-900/20"
-              >
-                Launch Workspace <ChevronRight size={20} />
-              </button>
+              <div className="relative group/btn-tooltip">
+                <button
+                  onClick={onNavigateToFaster}
+                  disabled={!isFirstAm}
+                  className={`px-8 py-4 font-bold rounded-lg text-lg flex items-center justify-center gap-2 transition-all shadow-xl ${isFirstAm ? 'bg-[#004B87] text-white hover:bg-[#003666] shadow-blue-900/20' : 'bg-gray-200 text-gray-400 cursor-not-allowed shadow-none'}`}
+                >
+                  Launch Workspace <ChevronRight size={20} />
+                </button>
+                {!isFirstAm && (
+                  <div className="absolute top-full mt-3 left-1/2 -translate-x-1/2 w-64 p-3 bg-gray-800 text-white text-xs rounded-xl opacity-0 group-hover/btn-tooltip:opacity-100 transition-opacity pointer-events-none text-center shadow-2xl z-[60]">
+                    Access restricted to First American employees (@firstam.com)
+                  </div>
+                )}
+              </div>
               <button
                 onClick={onNavigateToAnalyzer}
                 className="px-8 py-4 bg-white text-[#004B87] font-bold rounded-lg text-lg border-2 border-[#004B87] hover:bg-blue-50 flex items-center justify-center gap-2 transition-all"
