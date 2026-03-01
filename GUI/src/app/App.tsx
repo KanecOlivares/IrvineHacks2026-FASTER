@@ -3,9 +3,10 @@ import { motion, AnimatePresence } from 'motion/react';
 import { HomePage } from './components/HomePage';
 import { FASTFileWorkspace } from './components/FASTFileWorkspace';
 import { PropertyAnalyzerPage } from './components/PropertyAnalyzerPage';
+import { AboutUsPage } from './components/AboutUsPage';
 
 export default function App() {
-  const [view, setView] = useState<'home' | 'workspace' | 'analyzer'>('home');
+  const [view, setView] = useState<'home' | 'workspace' | 'analyzer' | 'about'>('home');
   const [targetSection, setTargetSection] = useState<string | null>(null);
   const [analyzerInitialData, setAnalyzerInitialData] = useState<{file?: File, result?: any, address?: string} | null>(null);
 
@@ -32,6 +33,11 @@ export default function App() {
     setView('workspace');
   };
 
+  const handleNavigateToAboutUs = () => {
+    setAnalyzerInitialData(null);
+    setView('about');
+  };
+
   return (
     <AnimatePresence mode="wait">
       {view === 'home' ? (
@@ -45,6 +51,7 @@ export default function App() {
           <HomePage
             onNavigateToFaster={handleNavigateToFaster}
             onNavigateToAnalyzer={() => handleNavigateToAnalyzer()}
+            onNavigateToAboutUs={handleNavigateToAboutUs}
             scrollToSection={targetSection}
           />
         </motion.div>
@@ -65,7 +72,7 @@ export default function App() {
             initialAddress={analyzerInitialData?.address}
           />
         </motion.div>
-      ) : (
+      ) : view === 'workspace' ? (
         <motion.div
           key="workspace"
           initial={{ opacity: 0 }}
@@ -77,6 +84,21 @@ export default function App() {
             onBackToHome={() => navigateToHome()}
             onNavigateHomeSection={navigateToHome}
             onNavigateToAnalyzer={handleNavigateToAnalyzer}
+          />
+        </motion.div>
+      ) : (
+        <motion.div
+          key="about"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.4 }}
+        >
+          <AboutUsPage
+            onBack={() => navigateToHome()}
+            onNavigateToFaster={handleNavigateToFaster}
+            onNavigateToAnalyzer={() => handleNavigateToAnalyzer()}
+            onNavigateHomeSection={navigateToHome}
           />
         </motion.div>
       )}

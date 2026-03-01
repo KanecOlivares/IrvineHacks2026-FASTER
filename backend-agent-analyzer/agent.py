@@ -1,6 +1,7 @@
 import io
 import json
 import os
+import re
 from pathlib import Path
 
 import anthropic
@@ -8,6 +9,28 @@ import pdfplumber
 from dotenv import load_dotenv
 
 load_dotenv()
+
+# Helper for robust JSON extraction
+def _extract_json_block(text: str) -> dict:
+    """Find and parse the first JSON object or array in a string, ignoring everything else."""
+    text = text.strip()
+    # Try simple strip first
+    if text.startswith("```"):
+        text = re.sub(r'^```[a-z]*\n', '', text)
+        text = re.sub(r'\n```$', '', text)
+    
+    # Use regex to find the outermost curly braces or brackets
+    match = re.search(r'(\{.*\}|\[.*\])', text, re.DOTALL)
+    if not match:
+        # Fallback to original if regex fails but maybe it's a bare JSON string
+        try:
+            return json.loads(text)
+        except json.JSONDecodeError:
+            # If still fails, try to find ANY curly brace match
+            raise
+    
+    return json.loads(match.group(1))
+
 
 # Load RAG database once at startup
 _DB_PATH = Path(__file__).parent.parent / "property_rag_database.json"
@@ -168,12 +191,7 @@ async def extract_fields(pdf_bytes: bytes) -> dict:
     )
 
     raw = response.content[0].text.strip()
-    if raw.startswith("```"):
-        raw = raw.split("\n", 1)[1]
-        if raw.endswith("```"):
-            raw = raw[: raw.rfind("```")]
-
-    return json.loads(raw)
+    return _extract_json_block(raw)
 
 
 async def analyze_document(pdf_bytes: bytes, user_context: dict) -> dict:
@@ -199,14 +217,7 @@ KNOWLEDGE BASE:
     )
 
     raw_text = response.content[0].text.strip()
-
-    # Strip markdown code fences if present
-    if raw_text.startswith("```"):
-        raw_text = raw_text.split("\n", 1)[1]
-        if raw_text.endswith("```"):
-            raw_text = raw_text[: raw_text.rfind("```")]
-
-    result = json.loads(raw_text)
+    result = _extract_json_block(raw_text)
 
     # Store document text for chat context
     result["_doc_text"] = doc_text
@@ -242,11 +253,7 @@ KNOWLEDGE BASE:
     )
 
     raw = analysis_response.content[0].text.strip()
-    if raw.startswith("```"):
-        raw = raw.split("\n", 1)[1]
-        if raw.endswith("```"):
-            raw = raw[: raw.rfind("```")]
-    analysis = json.loads(raw)
+    analysis = _extract_json_block(raw)
 
     # Step 2: Answer the specific question
     answer_system = f"""You are an Expert Title Officer for Orange County, CA.

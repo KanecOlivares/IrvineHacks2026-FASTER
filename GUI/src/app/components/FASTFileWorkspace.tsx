@@ -47,6 +47,7 @@ interface FASTFileWorkspaceProps {
   onBackToHome?: () => void;
   onNavigateHomeSection?: (sectionId: string) => void;
   onNavigateToAnalyzer?: (file?: File, result?: any, address?: string) => void;
+  onNavigateToAboutUs?: () => void;
 }
 
 type DocId = 'uploaded_poa' | 'database_deed' | null;
@@ -136,7 +137,7 @@ function ScoreGauge({ score }: { score: number }) {
   );
 }
 
-export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavigateToAnalyzer }: FASTFileWorkspaceProps) {
+export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavigateToAnalyzer, onNavigateToAboutUs }: FASTFileWorkspaceProps) {
   const [sourceDocsExpanded, setSourceDocsExpanded] = useState(true);
   const [closingDocsExpanded, setClosingDocsExpanded] = useState(true);
   const [chatOpen, setChatOpen] = useState(false);
@@ -150,6 +151,7 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavig
   const [view, setView] = useState<WorkspaceView>('workspace');
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [currentTxId, setCurrentTxId] = useState<string | null>(null);
+  const [globalLoading, setGlobalLoading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const currentTx = transactions.find(t => t.id === currentTxId);
@@ -319,6 +321,10 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavig
     setTransactions(prev => [...prev, ...newTransactions]);
     setCurrentTxId(lastTxId);
     event.target.value = '';
+    
+    // Global 3-second loading screen
+    setGlobalLoading(true);
+    setTimeout(() => setGlobalLoading(false), 3000);
 
     // Trigger validation and analysis for each new transaction
     for (const item of filesToAnalyze) {
@@ -582,7 +588,7 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavig
               <Search size={16} /> Analyzer
             </button>
             <button onClick={() => onNavigateHomeSection?.('mission')} className="text-gray-600 font-semibold text-sm hover:text-[#004B87] transition-colors">Mission</button>
-            <button onClick={() => onNavigateHomeSection?.('about')} className="text-gray-600 font-semibold text-sm hover:text-[#004B87] transition-colors">About Us</button>
+            <button onClick={onNavigateToAboutUs} className="text-gray-600 font-semibold text-sm hover:text-[#004B87] transition-colors">About Us</button>
           </div>
           <div className="flex items-center gap-4">
             <button className="hidden lg:block px-5 py-2 text-[#004B87] font-semibold text-sm border-2 border-[#004B87] rounded-full hover:bg-blue-50 transition-all">Log In</button>
@@ -772,24 +778,6 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavig
               </motion.div>
             ) : currentResult ? (
               <div className="space-y-6">
-                {currentTx?.isAnalyzing ? (
-                  <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm flex flex-col items-center animate-pulse">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-4">Risk Assessment in Progress...</p>
-                    <div className="w-24 h-24 rounded-full border-8 border-gray-100 border-t-[#004B87] animate-spin" />
-                  </div>
-                ) : currentTx?.analysisResult && (
-                  <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm flex flex-col items-center">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-4">Property Risk Score</p>
-                    <ScoreGauge score={currentTx.analysisResult.score} />
-                    <button 
-                      onClick={() => onNavigateToAnalyzer?.(currentTx.originalFile, currentTx.analysisResult, currentTx.address)} 
-                      className="mt-4 text-[10px] font-bold text-gray-400 uppercase tracking-widest hover:text-[#004B87] transition-colors flex items-center gap-1"
-                    >
-                      See More <ChevronRight size={10} />
-                    </button>
-                  </motion.div>
-                )}
-
                 <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className={`rounded-2xl border p-6 shadow-sm font-sans ${currentResult.status === 'PASS' ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'}`}>
                   <div className="flex flex-col text-gray-900">
                     <div className="flex items-start gap-4 text-gray-900">
@@ -880,6 +868,39 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavig
                 <button type="submit" className="bg-[#004B87] text-white p-2 rounded-xl"><Send size={18} /></button>
               </form>
             </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {globalLoading && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] bg-white flex flex-col items-center justify-center"
+          >
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ delay: 0.2 }}
+              className="flex flex-col items-center"
+            >
+              <img src={eagleLogo} alt="Logo" className="h-20 w-auto mb-8 animate-pulse" />
+              <div className="flex items-center gap-3 mb-4">
+                <Loader2 className="animate-spin text-[#004B87]" size={24} />
+                <span className="text-xl font-bold text-[#004B87] tracking-tight uppercase">Initializing Workspace</span>
+              </div>
+              <div className="w-64 h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                <motion.div 
+                  initial={{ x: '-100%' }}
+                  animate={{ x: '0%' }}
+                  transition={{ duration: 3, ease: "linear" }}
+                  className="h-full bg-[#004B87]"
+                />
+              </div>
+              <p className="mt-4 text-gray-400 font-bold text-[10px] uppercase tracking-[0.2em]">Securing Audit Node...</p>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

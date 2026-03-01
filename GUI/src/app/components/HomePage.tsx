@@ -9,17 +9,26 @@ import {
   Globe, 
   Users,
   Zap,
-  CheckCircle2
+  CheckCircle2,
+  Rocket,
+  Brain,
+  MessageSquare,
+  FileSearch,
+  MousePointer2,
+  Clock,
+  ArrowRight
 } from 'lucide-react';
+import understandingTitleImg from '../../assets/Title-Ins-Crop-656x418.jpg';
 const eagleLogo = '/logo.png';
 
 interface HomePageProps {
   onNavigateToFaster: () => void;
   onNavigateToAnalyzer?: () => void;
+  onNavigateToAboutUs?: () => void;
   scrollToSection?: string | null;
 }
 
-export function HomePage({ onNavigateToFaster, onNavigateToAnalyzer, scrollToSection }: HomePageProps) {
+export function HomePage({ onNavigateToFaster, onNavigateToAnalyzer, onNavigateToAboutUs, scrollToSection }: HomePageProps) {
   useEffect(() => {
     if (scrollToSection) {
       const element = document.getElementById(scrollToSection);
@@ -75,7 +84,7 @@ export function HomePage({ onNavigateToFaster, onNavigateToAnalyzer, scrollToSec
               Mission
             </button>
             <button
-              onClick={() => document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })}
+              onClick={onNavigateToAboutUs}
               className="text-gray-600 font-semibold text-sm hover:text-[#004B87] transition-colors"
             >
               About Us
@@ -113,7 +122,7 @@ export function HomePage({ onNavigateToFaster, onNavigateToAnalyzer, scrollToSec
               <span className="text-blue-600 font-serif italic">Title & Escrow</span>
             </h1>
             <p className="text-xl text-gray-600 mb-10 leading-relaxed max-w-xl">
-              Experience unparalleled speed and security in your real estate transactions. FASTER combines industry expertise with cutting-edge automation.
+              FASTer delivers a safe, intuitive, and AI-accelerated user experience designed specifically for the complexities of modern real estate transactions.
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
               <button
@@ -141,8 +150,8 @@ export function HomePage({ onNavigateToFaster, onNavigateToAnalyzer, scrollToSec
               <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80&w=1000')] bg-cover bg-center opacity-60"></div>
               <div className="absolute inset-0 bg-gradient-to-tr from-[#004B87]/80 to-transparent"></div>
               <div className="absolute bottom-8 left-8 text-white">
-                <p className="text-4xl font-bold mb-2">99.9%</p>
-                <p className="text-blue-100 font-medium uppercase tracking-widest text-sm">Accuracy Rate</p>
+                <p className="text-4xl font-bold mb-2">10X</p>
+                <p className="text-blue-100 font-medium uppercase tracking-widest text-sm">Productivity Boost</p>
               </div>
             </div>
             <div className="absolute -bottom-6 -right-6 w-64 h-64 bg-blue-100 rounded-3xl -rotate-6 -z-0"></div>
@@ -150,33 +159,82 @@ export function HomePage({ onNavigateToFaster, onNavigateToAnalyzer, scrollToSec
         </div>
       </section>
 
-      {/* Services Section */}
+      {/* Our Mission Section */}
       <section id="mission" className="py-24 bg-white">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center max-w-3xl mx-auto mb-20">
-            <h2 className="text-4xl font-bold text-[#004B87] mb-6">Comprehensive Solutions</h2>
-            <p className="text-lg text-gray-600">
-              We provide the data, technology, and services that power the real estate economy, 
-              ensuring every transaction is handled with precision.
-            </p>
+          <div className="grid lg:grid-cols-2 gap-16 items-center">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+            >
+              <h2 className="text-4xl font-bold text-[#004B87] mb-8">Our Mission</h2>
+              <p className="text-xl text-gray-600 leading-relaxed mb-6">
+                Our mission is to eliminate the friction caused by legacy internal software. We believe that no one should have to waste time navigating clunky, outdated interfaces or doing repetitive manual busywork.
+              </p>
+              <p className="text-xl text-gray-600 leading-relaxed">
+                Technology should empower employees to do their best work. We are dedicated to building fast, intelligent, and highly usable systems that reduce errors and give technical professionals their time back.
+              </p>
+            </motion.div>
+            <div className="grid grid-cols-2 gap-6">
+              {[
+                { icon: <Clock className="text-blue-600" />, title: "Time Recovery", desc: "Automating repetitive manual tasks." },
+                { icon: <Shield className="text-green-600" />, title: "Error Reduction", desc: "Intelligent validation layers." },
+                { icon: <Users className="text-purple-600" />, title: "Empowerment", desc: "Focus on high-value human work." },
+                { icon: <Zap className="text-amber-600" />, title: "Velocity", desc: "Faster closings for every client." }
+              ].map((item, i) => (
+                <div key={i} className="bg-gray-50 p-6 rounded-2xl border border-gray-100">
+                  <div className="mb-4">{item.icon}</div>
+                  <h4 className="font-bold text-[#004B87] mb-2">{item.title}</h4>
+                  <p className="text-sm text-gray-500 leading-relaxed">{item.desc}</p>
+                </div>
+              ))}
+            </div>
           </div>
+        </div>
+      </section>
 
-          <div className="grid md:grid-cols-3 gap-8">
+      {/* What We Do Section */}
+      <section className="py-24 bg-gray-50">
+        <div className="max-w-7xl mx-auto px-6 text-center">
+          <h2 className="text-4xl font-bold text-[#004B87] mb-6">What We Do</h2>
+          <p className="text-xl text-gray-600 mb-16 max-w-3xl mx-auto">
+            FASTer completely refactors the traditional software experience by pairing modern UX standards with powerful multi-agent AI architecture.
+          </p>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
             {[
-              { icon: <Shield size={32} />, title: 'Title Insurance', desc: 'Protecting property ownership rights for homeowners and lenders with industry-leading coverage.' },
-              { icon: <Building2 size={32} />, title: 'Commercial Services', desc: 'Specialized expertise for complex multi-site, multi-state commercial transactions.' },
-              { icon: <FileCheck size={32} />, title: 'Automated Escrow', desc: 'Our FASTER platform streamlines closing processes with intelligent automation.' }
-            ].map((service, i) => (
+              { 
+                icon: <MousePointer2 size={28} />, 
+                title: 'Modernized Interface', 
+                desc: 'We replaced screen-length, bulleted menus with an intuitive, streamlined header navigation, drastically reducing cognitive load.' 
+              },
+              { 
+                icon: <Brain size={28} />, 
+                title: 'Intent-Driven Orchestration', 
+                desc: 'Our Orchestration Agent allows you to simply type what you want to do. The AI detects your intent and navigates you straight to the action.' 
+              },
+              { 
+                icon: <FileSearch size={28} />, 
+                title: 'Automated Document Parsing', 
+                desc: 'Our Parsing Agent cross-validates POA documents against Deeds, completely eliminating manual parsing and validation.' 
+              },
+              { 
+                icon: <MessageSquare size={28} />, 
+                title: 'Conversational Risk Analysis', 
+                desc: 'Chat directly with our Risk Analysis Agent to ask specific questions and instantly receive an actionable risk score.' 
+              }
+            ].map((feature, i) => (
               <motion.div
                 key={i}
                 whileHover={{ y: -10 }}
-                className="bg-gray-50 p-10 rounded-2xl border border-gray-100 transition-all shadow-sm hover:shadow-xl"
+                className="bg-white p-8 rounded-2xl border border-gray-200 transition-all shadow-sm hover:shadow-xl text-left"
               >
-                <div className="text-blue-600 mb-6 bg-white w-16 h-16 rounded-xl flex items-center justify-center shadow-sm">
-                  {service.icon}
+                <div className="text-blue-600 mb-6 bg-blue-50 w-14 h-14 rounded-xl flex items-center justify-center">
+                  {feature.icon}
                 </div>
-                <h3 className="text-xl font-bold text-[#004B87] mb-4">{service.title}</h3>
-                <p className="text-gray-600 leading-relaxed">{service.desc}</p>
+                <h3 className="text-lg font-bold text-[#004B87] mb-4 h-14 flex items-center">{feature.title}</h3>
+                <p className="text-sm text-gray-600 leading-relaxed">{feature.desc}</p>
               </motion.div>
             ))}
           </div>
@@ -184,32 +242,37 @@ export function HomePage({ onNavigateToFaster, onNavigateToAnalyzer, scrollToSec
       </section>
 
       {/* About Section */}
-      <section id="about" className="py-24 bg-gray-50">
+      <section id="about" className="py-24 bg-white">
         <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
-          <div className="order-2 lg:order-1">
+          <div className="relative">
             <img 
-              src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=1000" 
-              alt="Office" 
-              className="rounded-3xl shadow-2xl"
+              src={understandingTitleImg} 
+              alt="The FASTer Team" 
+              className="rounded-3xl shadow-2xl grayscale hover:grayscale-0 transition-all duration-700"
             />
+            <div className="absolute -bottom-6 -left-6 bg-[#004B87] text-white p-8 rounded-2xl hidden md:block max-w-xs shadow-xl">
+              <Rocket size={32} className="mb-4 text-blue-300" />
+              <p className="font-bold text-lg leading-tight">Built in one weekend at Irvine Hacks 2026.</p>
+            </div>
           </div>
-          <div className="order-1 lg:order-2">
-            <h2 className="text-4xl font-bold text-[#004B87] mb-8">Why Choose FASTER?</h2>
-            <div className="space-y-6">
-              {[
-                { title: 'Experience You Can Trust', text: 'Over a century of protecting property rights and facilitating successful closings.' },
-                { title: 'Innovative Technology', text: 'We invest heavily in proprietary platforms like FASTER to drive efficiency.' }
-              ].map((item, i) => (
-                <div key={i} className="flex gap-4">
-                  <div className="mt-1 flex-shrink-0 text-green-600">
-                    <CheckCircle2 size={24} />
-                  </div>
-                  <div>
-                    <h4 className="text-lg font-bold text-[#004B87] mb-1">{item.title}</h4>
-                    <p className="text-gray-600">{item.text}</p>
-                  </div>
-                </div>
-              ))}
+          <div>
+            <h2 className="text-4xl font-bold text-[#004B87] mb-4">About FASTer</h2>
+            <button 
+              onClick={onNavigateToAboutUs}
+              className="text-xl font-bold text-blue-600 mb-6 flex items-center gap-2 hover:underline group"
+            >
+              Learn More About Us <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+            </button>
+            <div className="space-y-6 text-gray-600 text-lg leading-relaxed">
+              <p>
+                FASTer was born out of an ambitious hackathon project aimed at solving a very real problem: the convoluted and high-stakes nature of real estate title insurance.
+              </p>
+              <p>
+                We looked at First American's existing FAST internal tool and saw an opportunity for a massive quality-of-life upgrade for Escrow Agents. Despite starting with zero background in the title insurance domain, our team dove headfirst into the intricacies of real estate transactions.
+              </p>
+              <p>
+                By collaborating with industry professionals and leveraging cutting-edge AI, we architected a modern proof-of-concept in just one weekend.
+              </p>
             </div>
           </div>
         </div>
@@ -221,30 +284,31 @@ export function HomePage({ onNavigateToFaster, onNavigateToAnalyzer, scrollToSec
           <div className="col-span-2">
             <div className="flex items-center gap-3 mb-8">
               <img src={eagleLogo} alt="Logo" className="h-10 brightness-0 invert" />
-              <span className="text-2xl font-bold tracking-tight">FASTER</span>
+              <span className="text-2xl font-bold tracking-tight text-white">FASTER</span>
             </div>
             <p className="text-blue-100/70 max-w-md leading-relaxed mb-8">
               A leader in title insurance and settlement services, FASTER provides the technological edge needed in today's real estate market.
             </p>
           </div>
           <div>
-            <h5 className="font-bold text-lg mb-6 uppercase tracking-widest text-xs text-blue-300">Quick Links</h5>
-            <ul className="space-y-4 text-sm text-blue-100/50">
-              <li><a href="#" className="hover:text-white transition-colors">Title Insurance</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Escrow Services</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Commercial</a></li>
+            <h5 className="font-bold text-lg mb-6 uppercase tracking-widest text-xs text-blue-300">Technology</h5>
+            <ul className="space-y-4 text-sm text-blue-100/50 text-white">
+              <li><button onClick={onNavigateToFaster} className="hover:text-white transition-colors">Workspace</button></li>
+              <li><button onClick={onNavigateToAnalyzer} className="hover:text-white transition-colors">Analyzer</button></li>
+              <li><a href="#" className="hover:text-white transition-colors cursor-not-allowed">API Docs</a></li>
             </ul>
           </div>
           <div>
-            <h5 className="font-bold text-lg mb-6 uppercase tracking-widest text-xs text-blue-300">Legal</h5>
-            <ul className="space-y-4 text-sm text-blue-100/50">
-              <li><a href="#" className="hover:text-white transition-colors">Privacy Policy</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Terms of Service</a></li>
+            <h5 className="font-bold text-lg mb-6 uppercase tracking-widest text-xs text-blue-300">Project</h5>
+            <ul className="space-y-4 text-sm text-blue-100/50 text-white">
+              <li><button onClick={() => document.getElementById('mission')?.scrollIntoView({ behavior: 'smooth' })} className="hover:text-white transition-colors">Mission</button></li>
+              <li><button onClick={onNavigateToAboutUs} className="hover:text-white transition-colors">About Us</button></li>
+              <li><a href="https://github.com" className="hover:text-white transition-colors">Source Code</a></li>
             </ul>
           </div>
         </div>
         <div className="max-w-7xl mx-auto px-6 pt-16 mt-16 border-t border-white/10 text-center text-blue-100/30 text-xs">
-          <p>© {new Date().getFullYear()} First American Faster. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} First American Faster — Irvine Hacks 2026. All rights reserved.</p>
         </div>
       </footer>
     </div>

@@ -49,6 +49,7 @@ interface PropertyAnalyzerPageProps {
   onBack: () => void;
   onNavigateToFaster?: () => void;
   onNavigateHomeSection?: (sectionId: string) => void;
+  onNavigateToAboutUs?: () => void;
   initialFile?: File;
   initialResult?: AnalysisResult;
   initialAddress?: string;
@@ -204,7 +205,7 @@ function RiskCard({ comment, index }: { comment: FlaggedComment; index: number }
 
 // ─── Main Component ──────────────────────────────────────────────────────────
 
-export function PropertyAnalyzerPage({ onBack, onNavigateToFaster, onNavigateHomeSection, initialFile, initialResult, initialAddress }: PropertyAnalyzerPageProps) {
+export function PropertyAnalyzerPage({ onBack, onNavigateToFaster, onNavigateHomeSection, onNavigateToAboutUs, initialFile, initialResult, initialAddress }: PropertyAnalyzerPageProps) {
   const [step, setStep] = useState<'upload' | 'analyzing' | 'results'>('upload');
   const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
@@ -406,7 +407,7 @@ export function PropertyAnalyzerPage({ onBack, onNavigateToFaster, onNavigateHom
             <div className="absolute -bottom-1 left-0 right-0 h-0.5 bg-[#0066CC]"></div>
           </button>
           <button onClick={() => onNavigateHomeSection?.('mission')} className="text-gray-600 font-semibold text-sm hover:text-[#004B87] transition-colors">Mission</button>
-          <button onClick={() => onNavigateHomeSection?.('about')} className="text-gray-600 font-semibold text-sm hover:text-[#004B87] transition-colors">About Us</button>
+          <button onClick={onNavigateToAboutUs} className="text-gray-600 font-semibold text-sm hover:text-[#004B87] transition-colors">About Us</button>
         </div>
         <div className="flex items-center gap-4">
           <button className="hidden lg:block px-5 py-2 text-[#004B87] font-semibold text-sm border-2 border-[#004B87] rounded-full hover:bg-blue-50 transition-all">Log In</button>
