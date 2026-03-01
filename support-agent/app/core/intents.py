@@ -3,6 +3,8 @@ from enum import Enum
 
 class Intent(str, Enum):
     ANALYZE_DEED_TITLE_RISK = "ANALYZE_DEED_TITLE_RISK"
+    # PULL UP TRANSACTION 
+
 
 
 TRIGGER_PHRASES = (
