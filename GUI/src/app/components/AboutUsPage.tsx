@@ -115,11 +115,14 @@ export function AboutUsPage({ onBack, onNavigateToFaster, onNavigateToAnalyzer, 
           </div>
 
           <div className="flex items-center gap-4">
+            <button className="hidden lg:block px-5 py-2 text-[#004B87] font-semibold text-sm border-2 border-[#004B87] rounded-full hover:bg-blue-50 transition-all">
+              Log In
+            </button>
             <button 
-              onClick={onBack}
-              className="flex items-center gap-2 text-[#004B87] font-semibold hover:text-blue-600 transition-colors text-sm"
+              onClick={onNavigateToFaster}
+              className="px-6 py-2 bg-[#004B87] text-white font-semibold text-sm rounded-full hover:bg-[#003666] shadow-lg shadow-blue-900/20 transition-all"
             >
-              <ChevronLeft size={18} /> Back
+              Get Started
             </button>
           </div>
         </div>
@@ -129,7 +132,22 @@ export function AboutUsPage({ onBack, onNavigateToFaster, onNavigateToAnalyzer, 
       <section className="py-20 bg-gradient-to-b from-blue-50 to-white overflow-hidden">
         <div className="max-w-7xl mx-auto px-6">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.6 }}
+              className="text-left"
+            >
 
+            </motion.div>
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              className="relative"
+            >
+
+            </motion.div>
           </div>
         </div>
       </section>
