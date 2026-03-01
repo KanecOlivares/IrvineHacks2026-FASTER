@@ -936,33 +936,6 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavig
         </div>
       </footer>
 
-      <motion.button onClick={() => setChatOpen(!chatOpen)} whileHover={{ scale: 1.1 }} className="fixed bottom-6 right-6 w-16 h-16 bg-[#004B87] text-white rounded-full shadow-2xl flex items-center justify-center z-50 border-4 border-white">
-        {chatOpen ? <X size={24} /> : <MessageCircle size={24} />}
-      </motion.button>
-
-      <AnimatePresence>
-        {chatOpen && (
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }} className="fixed bottom-28 right-6 w-96 h-[500px] bg-white rounded-2xl shadow-2xl z-50 flex flex-col overflow-hidden border border-gray-100 font-sans text-gray-900">
-            <div className="bg-[#004B87] text-white px-5 py-4 flex items-center justify-between">
-              <h3 className="font-bold text-sm tracking-wide uppercase">FAST Co-Pilot</h3>
-              <X size={18} className="cursor-pointer opacity-70" onClick={() => setChatOpen(false)} />
-            </div>
-            <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-gray-50 text-gray-900">
-              {chatMessages.map((msg, i) => (
-                <div key={i} className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
-                  <div className={`max-w-[80%] px-4 py-3 rounded-2xl text-sm font-medium shadow-sm ${msg.sender === 'user' ? 'bg-[#004B87] text-white' : 'bg-white text-gray-800'}`}>{msg.text}</div>
-                </div>
-              ))}
-            </div>
-            <div className="p-4 bg-white border-t border-gray-100 text-gray-900">
-              <form onSubmit={(e) => { e.preventDefault(); if (chatMessage.trim()) { setChatMessages([...chatMessages, { text: chatMessage, sender: 'user' }]); setChatMessage(''); } }} className="flex gap-2">
-                <input type="text" value={chatMessage} onChange={(e) => setChatMessage(e.target.value)} placeholder="Type message..." className="flex-1 px-4 py-2 bg-gray-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-[#004B87] text-gray-900" />
-                <button type="submit" className="bg-[#004B87] text-white p-2 rounded-xl"><Send size={18} /></button>
-              </form>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       <AnimatePresence>
         {globalLoading && (
