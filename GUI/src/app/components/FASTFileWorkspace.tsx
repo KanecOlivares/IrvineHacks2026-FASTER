@@ -1,4 +1,4 @@
-import eagleLogo from 'figma:asset/dcb628701dcf35b1bee40f33124215e7487dba09.png'
+const eagleLogo = '/logo.png';
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
@@ -36,12 +36,14 @@ import {
   FileCheck,
   History,
   PartyPopper,
-  Mail
+  Mail,
+  Search
 } from 'lucide-react';
 
 interface FASTFileWorkspaceProps {
   onBackToHome?: () => void;
   onNavigateHomeSection?: (sectionId: string) => void;
+  onNavigateToAnalyzer?: () => void;
 }
 
 type DocId = 'uploaded_poa' | 'database_deed' | null;
@@ -75,7 +77,7 @@ interface Transaction {
   }[];
 }
 
-export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection }: FASTFileWorkspaceProps) {
+export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection, onNavigateToAnalyzer }: FASTFileWorkspaceProps) {
   const [sourceDocsExpanded, setSourceDocsExpanded] = useState(true);
   const [closingDocsExpanded, setClosingDocsExpanded] = useState(true);
   const [chatOpen, setChatOpen] = useState(false);
@@ -364,6 +366,9 @@ export function FASTFileWorkspace({ onBackToHome, onNavigateHomeSection }: FASTF
             <button className="text-[#0066CC] font-bold flex items-center gap-2 transition-colors relative">
               <Zap size={16} fill="currentColor" /> Faster
               <div className="absolute -bottom-1 left-0 right-0 h-0.5 bg-[#0066CC]"></div>
+            </button>
+            <button onClick={onNavigateToAnalyzer} className="text-gray-600 font-semibold text-sm flex items-center gap-2 hover:text-[#004B87] transition-colors">
+              <Search size={16} /> Analyzer
             </button>
             <button onClick={() => onNavigateHomeSection?.('mission')} className="text-gray-600 font-semibold text-sm hover:text-[#004B87] transition-colors">Mission</button>
             <button onClick={() => onNavigateHomeSection?.('about')} className="text-gray-600 font-semibold text-sm hover:text-[#004B87] transition-colors">About Us</button>
